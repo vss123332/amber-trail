@@ -92,7 +92,7 @@ footer{background:var(--leaf);color:#eef7f1;padding:40px max(5vw,18px);font-size
 <div class="words">
  <h1>Bee Swarm grinding while you do something else</h1>
  <p class="lead">Amber Trail flies to Pine Tree Forest, fills the backpack, brings the pollen home, makes honey and starts again. Free and open source, for Windows.</p>
- <div class="acts"><a class="go" href="#start">How to get it</a><a href="#does">Watch it work</a></div>
+ <div class="acts"><a class="go" href="#start">Get it free</a><a href="#does">Watch it work</a></div>
 </div>
 <svg id="scene" viewBox="-440 0 1420 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map of one trip: from the hive to the red cannon, flying to Pine Tree Forest, then with the blue cannon back to the hive">
 <defs>
@@ -179,7 +179,8 @@ footer{background:var(--leaf);color:#eef7f1;padding:40px max(5vw,18px);font-size
   <li><h3>Press F8</h3><p>It takes over the mouse and keyboard. Keep the game in front.</p></li>
   <li><h3>Press F8 again</h3><p>That stops it. You can also stop it from Discord.</p></li>
  </ol>
- <div id="release"><p><b>Not out yet.</b> Amber Trail is in private testing. The download and the source code will appear here with the first public release.</p></div>
+ <div id="release"><p><b>One file for Windows 10 and 11, about 77 MB.</b> It is new and tested by few people, so watch the first trips. Tell us on GitHub what goes wrong.</p>
+  <a class="go" href="https://github.com/vss123332/amber-trail/releases/latest/download/AmberTrail.exe">Download Amber Trail</a><a href="https://github.com/vss123332/amber-trail">Source code</a></div>
 </div></section>
 
 <section class="band pine" id="limits"><div class="in">
@@ -203,16 +204,13 @@ footer{background:var(--leaf);color:#eef7f1;padding:40px max(5vw,18px);font-size
 
 <footer><div class="in">
  <p>Routes, cannon timing and quest lists come from <a href="https://github.com/NatroTeam/NatroMacro">Natro Macro</a>, under GPL-3.0. Thank you.</p>
+ <p><a href="https://github.com/vss123332/amber-trail">Source code</a> · <a href="https://github.com/vss123332/amber-trail/issues">Report a problem</a> · <a href="https://github.com/vss123332/amber-trail/blob/main/CONTRIBUTING.md">Help make it better</a></p>
  <p>Not affiliated with Roblox or Onett, the maker of Bee Swarm Simulator.</p>
 </div></footer>
 
 <script>
 {
-/* Set these two when the macro is public. The button then appears by itself. */
-const DOWNLOAD='',SOURCE='';
 const $=i=>document.getElementById(i);
-if(DOWNLOAD){const p=document.createElement('p'),a=document.createElement('a');p.textContent='For Windows 10 and 11. Extract the folder, then open AmberTrail.exe.';a.className='go';a.href=DOWNLOAD;a.textContent='Download Amber Trail';$('release').replaceChildren(p,a);
- if(SOURCE){const s=document.createElement('a');s.href=SOURCE;s.textContent='Source code';$('release').append(s)}}
 
 /* the bee follows the trip */
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,way=$('way'),bee=$('bee'),len=way.getTotalLength();

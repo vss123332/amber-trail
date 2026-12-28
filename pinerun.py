@@ -410,7 +410,6 @@ class Pine:
             n,wall=s.go('D' if left>0 else 'A',abs(left));at+=n if left>0 else -n
             if not wall:break
             s.go('S',2.5)          # caught between two hives
-        s.go('W',6);s.go('S',4.2)          # the walk can start in a gap between two hives: touch the wall here, then step onto the pads
         for d in 'DDDAAAAAAA ':
             if s.here():s.home=at;return True
             if d!=' ':n=s.slide(d,1.4)[0];at+=n if d=='D' else -n

@@ -2,6 +2,8 @@
 
 **A free, open source macro for Bee Swarm Simulator (Roblox) on Windows.** It flies to Pine Tree Forest, fills the backpack, brings the pollen home, makes honey and starts again.
 
+**[Download for Windows](https://github.com/vss123332/amber-trail/releases/latest)** · **[Website](https://vss123332.github.io/amber-trail/)** · **[Report a problem](https://github.com/vss123332/amber-trail/issues/new/choose)**
+
 ![The macro at work: it glides to the field, rings mark the tokens it sees, and a console lists every check](docs/img/loop.webp)
 
 *Recorded in the game. Rings and console are drawn from the same code the app runs, because the app hides them from screen recorders. Player names are blurred.*
