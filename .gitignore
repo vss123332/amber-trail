@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+data/
+testdata/
+dist*/
+build/
+temp/
+release/
+*.exe
+*.zip
+run.json
+events.json
+.env
