@@ -1,0 +1,24 @@
+name: Something went wrong
+description: The macro got lost, stopped, or did something odd
+labels: [bug]
+body:
+  - type: markdown
+    attributes: {value: "Never paste your Discord webhook link or bot token here."}
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: "And what did you expect?"}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: Version, placeholder: "5.7.4, shown at the bottom of the Settings page"}
+    validations: {required: true}
+  - type: input
+    id: screen
+    attributes: {label: Screen size and scaling, placeholder: "1920 x 1080 at 100%"}
+    validations: {required: true}
+  - type: textarea
+    id: console
+    attributes: {label: Console, description: "Open the Console page, press Copy, paste the last 50 lines", render: text}
+  - type: textarea
+    id: picture
+    attributes: {label: Screenshot, description: "Hide the names of other players"}

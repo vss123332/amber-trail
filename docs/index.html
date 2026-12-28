@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Amber Trail macro</title>
+<meta name="claude:search" content="Website of Amber Trail, a free and open source macro for Bee Swarm Simulator on Windows. Shows an illustrated map of the trip it repeats, a video of the macro at work, its features, a field to draw a walking pattern on, the Discord commands, how to set it up and its limits. Snowy top-down game scene in white, pine green and honey yellow. Also known as: landing page, download page, product site.">
+<meta name="description" content="A free, open source macro for Bee Swarm Simulator. It grinds Pine Tree Forest, brings the pollen home and makes honey while you are away.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M17 1l14 8v16l-14 8-14-8V9z' fill='%23f5b301'/%3E%3Cpath d='M17 11l5 3v6l-5 3-5-3v-6z' fill='%23123b2b'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--snow:light-dark(#fff,#1c2d36);--shade:light-dark(#d7e6ef,#14222a);--ink:light-dark(#10271e,#eef5f1);--soft:light-dark(#48605a,#a9bfb7);--line:light-dark(#c9d8d6,#36505a);
+--field:light-dark(#2f9a4c,#1f6b38);--leaf:light-dark(#174a33,#0f3324);--leaf2:light-dark(#226245,#17452f);--bare:light-dark(#d9efe0,#5b8a6b);--petal:light-dark(#fff,#c4d6de);--blue:light-dark(#3a66e0,#2f52b8);
+--rock:light-dark(#8d7f7b,#4a4341);--rock2:light-dark(#6f625f,#383230);--honey:#f5b301;--hive:light-dark(#d99a00,#a87600);--red:light-dark(#e23a2c,#b53025);--red2:light-dark(#a8261b,#7d1f17);--pump:light-dark(#f08a1d,#b9651a);
+--pine:#123b2b;--onpine:#eef7f1;--softpine:#b3d1c2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.6 Lexend,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}ul,ol{list-style:none}
+h1{font-size:clamp(36px,4.4vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(29px,3.4vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
+h3{font-size:19px;line-height:1.3;font-weight:700}
+p{max-width:62ch}img,video{max-width:100%;height:auto;display:block;border-radius:14px}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--honey);outline-offset:3px;border-radius:8px}
+.band{padding:clamp(48px,6.5vw,96px) max(5vw,18px)}.in{max-width:1240px;margin:auto}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px);align-items:center}
+.go{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:14px;background:var(--honey);color:#241900;font-weight:700;text-decoration:none;box-shadow:0 5px 0 #b98200}
+.go:hover{transform:translateY(2px);box-shadow:0 3px 0 #b98200}
+.pine{background:var(--pine);color:var(--onpine)}.pine .lead{color:var(--softpine)}
+.lead{color:var(--soft);font-size:18px;margin-top:16px}
+
+nav{position:sticky;top:0;z-index:5;background:var(--snow);border-bottom:1px solid var(--line)}
+nav .in{display:flex;align-items:center;gap:6px;height:64px;padding:0 max(18px,2vw)}
+nav b{display:flex;align-items:center;gap:10px;font-size:19px;margin-right:auto;white-space:nowrap}
+nav a{padding:11px 12px;text-decoration:none;font-size:15px;border-radius:10px;white-space:nowrap}nav a:hover{background:var(--shade)}
+
+header{position:relative;overflow:hidden;background:var(--snow)}
+header .words{position:relative;z-index:1;max-width:1240px;margin:auto;padding:clamp(56px,8vw,112px) max(5vw,18px);min-height:690px}
+header .words>*{max-width:455px}header .lead{color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:28px}.acts a:last-child{font-weight:500}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+#scene text{font:700 17px Lexend,"Segoe UI",sans-serif;fill:#10271e;text-anchor:middle}
+#scene .num{font-size:30px;font-weight:800}
+.trip{fill:none;stroke:var(--honey);stroke-width:6;stroke-linecap:round;stroke-dasharray:1 14}
+
+.film{margin-top:clamp(28px,4vw,48px)}.film video{width:100%;aspect-ratio:16/9;background:#0b2419;border-radius:20px;box-shadow:0 30px 70px #0007}
+.does{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px clamp(22px,4vw,56px);margin-top:clamp(40px,5vw,64px)}
+.does li{border-top:3px solid var(--honey);padding-top:16px}.does p{color:var(--softpine);margin-top:6px;font-size:16px}
+figcaption{font-size:14px;margin-top:12px;color:var(--softpine)}
+#run figcaption{color:var(--soft)}#run img{border:1px solid var(--line);box-shadow:0 24px 50px #0002}
+
+#pad{width:100%;display:block;border-radius:18px;touch-action:none;cursor:crosshair;background:var(--field)}
+#pattern{background:var(--shade)}#pattern pre{background:var(--snow)}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 18px}
+button{font:500 16px Lexend,"Segoe UI",sans-serif;color:var(--ink);background:var(--snow);border:2px solid var(--line);border-radius:12px;min-height:46px;padding:0 18px;cursor:pointer}
+button:hover{border-color:var(--ink)}button[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:var(--onpine)}
+pre{margin:0;overflow:auto;height:148px;border-radius:12px;padding:14px 16px;font:14px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.small{font-size:15px;color:var(--soft);margin-top:14px}
+
+.honey{background:var(--honey);color:#241900}.honey .lead{color:#3d2b00}.honey img{box-shadow:0 20px 40px #7a550066}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3.4vw,48px);margin-top:clamp(36px,5vw,60px)}
+dl>div>h3{margin-bottom:10px}dt{font-weight:700;margin-top:12px}dd{font-size:16px;color:#3d2b00}
+
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:36px;counter-reset:s}
+.steps li{background:var(--shade);border-radius:18px;padding:22px}.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:44px;height:50px;background:var(--honey);color:#241900;font-weight:800;font-size:20px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);margin-bottom:14px}
+.steps p{font-size:16px;color:var(--soft);margin-top:4px}
+#release{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center;margin-top:28px;padding:24px;border:3px solid var(--honey);border-radius:18px}#release p{flex:1 1 320px}
+
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px clamp(28px,5vw,72px);margin-top:36px}.limits p{color:var(--softpine);margin-top:4px;font-size:16px}
+details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700;font-size:18px;padding:16px 0;min-height:44px}details p{padding-bottom:20px;color:var(--soft)}
+footer{background:var(--leaf);color:#eef7f1;padding:40px max(5vw,18px);font-size:15px}footer .in{display:flex;flex-wrap:wrap;gap:14px 48px;justify-content:space-between}footer p{max-width:70ch;color:#b3d1c2}
+
+@media(max-width:900px){.does,dl{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ header .words{min-height:0;padding-bottom:20px}header .words>*{max-width:560px}#scene{position:static;height:auto;display:block}}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}nav a:not(:last-child){display:none}.film video{border-radius:12px}}
+@media(max-width:560px){.does,dl,.steps,.limits{grid-template-columns:minmax(0,1fr)}.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 16px}.steps li::before{grid-row:span 2}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.go:hover{transform:none}}
+</style>
+</head>
+<body>
+
+<nav><div class="in">
+ <b><svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1l14 8v16l-14 8-14-8V9z" fill="#f5b301"/><path d="M15 11l5 3v6l-5 3-5-3v-6z" fill="#123b2b"/></svg>Amber Trail</b>
+ <a href="#does">What it does</a><a href="#pattern">Patterns</a><a href="#discord">Discord</a><a href="#limits">Limits</a><a href="#start">Get it</a>
+</div></nav>
+
+<header>
+<div class="words">
+ <h1>Bee Swarm grinding while you do something else</h1>
+ <p class="lead">Amber Trail flies to Pine Tree Forest, fills the backpack, brings the pollen home, makes honey and starts again. Free and open source, for Windows.</p>
+ <div class="acts"><a class="go" href="#start">How to get it</a><a href="#does">Watch it work</a></div>
+</div>
+<svg id="scene" viewBox="-440 0 1420 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map of one trip: from the hive to the red cannon, flying to Pine Tree Forest, then with the blue cannon back to the hive">
+<defs>
+ <pattern id="fl" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="var(--field)"/>
+  <g fill="var(--petal)"><circle cx="7" cy="10" r="3.6"/><circle cx="13" cy="10" r="3.6"/><circle cx="10" cy="7" r="3.6"/><circle cx="10" cy="13" r="3.6"/></g><circle cx="10" cy="10" r="2.2" fill="#f5b301"/>
+  <g fill="var(--blue)"><circle cx="27" cy="30" r="3.6"/><circle cx="33" cy="30" r="3.6"/><circle cx="30" cy="27" r="3.6"/><circle cx="30" cy="33" r="3.6"/></g><circle cx="30" cy="30" r="2.2" fill="#f5b301"/></pattern>
+ <pattern id="fr" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="var(--field)"/>
+  <g fill="var(--petal)"><circle cx="7" cy="10" r="3.6"/><circle cx="13" cy="10" r="3.6"/><circle cx="10" cy="7" r="3.6"/><circle cx="10" cy="13" r="3.6"/></g><circle cx="10" cy="10" r="2.2" fill="#f5b301"/>
+  <g fill="var(--red)"><circle cx="27" cy="30" r="3.6"/><circle cx="33" cy="30" r="3.6"/><circle cx="30" cy="27" r="3.6"/><circle cx="30" cy="33" r="3.6"/></g><circle cx="30" cy="30" r="2.2" fill="#f5b301"/></pattern>
+ <g id="tree"><path d="M-70 26l22-74 58-34 66 20 24 56-20 62-62 30-60-14z" fill="var(--shade)" transform="translate(16 20)"/><path d="M-76 14l24-68 62-36 64 24 26 52-24 66-60 28-62-14z" fill="var(--leaf)"/><path d="M-52-54l62-36 64 24-54 40z" fill="var(--leaf2)"/><path d="M-76 14l24-68 72 28-20 58z" fill="var(--leaf2)" opacity=".55"/></g>
+ <g id="pk"><ellipse cx="9" cy="12" rx="40" ry="34" fill="var(--shade)"/><ellipse rx="38" ry="33" fill="var(--pump)"/><ellipse rx="17" ry="33" fill="#ffffff22"/><path d="M-4-10q4-16 14-14l-2 14z" fill="var(--leaf)"/></g>
+ <g id="hv"><path d="M-46-70h92v88a46 46 0 0 1-92 0z" fill="var(--shade)" transform="translate(9 10)"/><path d="M-46-70h92v88a46 46 0 0 1-92 0z" fill="var(--honey)"/><path d="M-46-96h92v40h-92z" fill="var(--hive)"/><g fill="#7c5200"><path d="M-24-90l9 5v10l-9 5-9-5v-10z"/><path d="M0-90l9 5v10l-9 5-9-5v-10z"/><path d="M24-90l9 5v10l-9 5-9-5v-10z"/></g><circle cy="18" r="31" fill="var(--snow)"/></g>
+</defs>
+<rect x="-440" width="1420" height="720" fill="var(--snow)"/>
+<path d="M-440 610q240-70 520-34t900 40v94h-1420z" fill="var(--shade)" opacity=".5"/>
+<path d="M388 0h74v322l-74 26z" fill="var(--rock)"/><path d="M388 0h34v336l-34 12z" fill="var(--rock2)"/>
+<path d="M462 28h352v284h-352z" fill="var(--shade)" transform="translate(10 12)"/><rect x="462" y="24" width="352" height="284" fill="url(#fl)"/>
+<path d="M600 112h80v-20h60v40h40v60h-20v40h-60v20h-80v-20h-40v-40h20z" fill="var(--bare)" opacity=".85"/>
+<rect x="914" y="-10" width="140" height="296" fill="url(#fr)"/><path d="M914 330h140v330h-140z" fill="url(#fr)" opacity=".9"/>
+<use href="#pk" x="892" y="46"/><use href="#pk" x="892" y="262"/>
+<use href="#tree" x="498" y="66"/><use href="#tree" transform="translate(792 26) scale(.62)"/><use href="#tree" transform="translate(484 304) scale(.7)"/>
+<path d="M596 388h64v112h-64z" fill="var(--rock)"/><path d="M660 388h150v112h-150z" fill="var(--rock2)"/><path d="M538 388h58v112h-58z" fill="var(--blue)"/>
+<circle cx="722" cy="444" r="38" fill="var(--blue)"/><circle cx="722" cy="444" r="29" fill="var(--snow)"/><path d="M752 430l74-34 12 30-72 36z" fill="var(--blue)"/><path d="M826 396l12 30 8-4-12-30z" fill="#1b2f7a"/>
+<text class="num" x="722" y="455" style="fill:var(--ink)">16</text>
+<use href="#hv" x="404" y="592"/><use href="#hv" x="512" y="592"/><use href="#hv" x="620" y="592"/>
+<circle cx="760" cy="592" r="40" fill="var(--blue)"/><circle cx="760" cy="592" r="31" fill="var(--snow)"/><path d="M786 606l64 22-11 32-64-24z" fill="var(--red)"/><path d="M850 628l-11 32 9 3 11-32z" fill="var(--red2)"/>
+<text class="num" x="760" y="603" style="fill:var(--ink)">25</text>
+<path class="trip" id="way" d="M512 604C590 640 690 636 760 596C900 520 890 330 760 214C700 160 650 120 610 160S650 250 710 220S700 110 630 150C590 200 622 300 626 372C628 420 660 446 722 444C620 330 470 420 512 604"/>
+<g><rect x="466" y="626" width="92" height="30" rx="15" fill="#fff"/><text x="512" y="647">Hive</text></g>
+<g><rect x="786" y="552" width="124" height="30" rx="15" fill="#fff"/><text x="848" y="573">Red cannon</text></g>
+<g><rect x="560" y="40" width="172" height="30" rx="15" fill="#fff"/><text x="646" y="61">Pine Tree Forest</text></g>
+<g><rect x="762" y="470" width="128" height="30" rx="15" fill="#fff"/><text x="826" y="491">Blue cannon</text></g>
+<g id="bee"><g transform="scale(1.25)"><ellipse cx="-3" cy="-11" rx="7" ry="10" fill="#fff" stroke="#10271e" stroke-width="1.5"/><ellipse cx="-3" cy="11" rx="7" ry="10" fill="#fff" stroke="#10271e" stroke-width="1.5"/><rect x="-15" y="-9" width="30" height="18" rx="9" fill="#f5b301" stroke="#10271e" stroke-width="2"/><path d="M-6-8v16M1-8v16" stroke="#10271e" stroke-width="4"/></g></g>
+</svg>
+</header>
+<script>{const s=document.getElementById('scene'),m=matchMedia('(max-width:900px)'),f=()=>s.setAttribute('viewBox',m.matches?'366 0 546 700':'-440 0 1420 700');f();m.addEventListener('change',f)}</script>
+
+<section class="band pine" id="does"><div class="in">
+ <h2>See what the macro sees</h2>
+ <p class="lead">Rings mark the items it recognises, a line leads to the next one, and the console says what it is checking and why.</p>
+ <figure class="film"><video id="film" src="img/film.mp4" poster="img/film.jpg" muted loop playsinline controls preload="metadata" width="1280" height="720" aria-label="The macro at work in the game, with item rings and the console"></video>
+ <figcaption>Recorded in the game. Rings and console are drawn from the same code the app runs, because the app hides them from screen recorders. Player names are blurred.</figcaption></figure>
+ <ul class="does">
+  <li><h3>Finds its own way</h3><p>It compares the view with a built-in map, so it knows where it stands and which way the camera points, by day and by night.</p></li>
+  <li><h3>Collects tokens</h3><p>A small trained model spots them on the ground and walks to the best ones first.</p></li>
+  <li><h3>Claims a hive</h3><p>After you join, it follows the red beam to a free hive and remembers where that is.</p></li>
+  <li><h3>Uses your hotbar</h3><p>Sprinkler on arrival, gumdrops every minute. It checks the item's picture before every press.</p></li>
+  <li><h3>Makes extra stops</h3><p>Blueberry Dispenser, Honey Wreath, Gingerbread House and Candles, between trips and with an empty bag.</p></li>
+  <li><h3>Leaves the game alone</h3><p>It only looks at the screen and presses keys. It never reads or changes the game's memory.</p></li>
+ </ul>
+</div></section>
+
+<section class="band" id="run"><div class="in two">
+ <div><h2>One window, everything in view</h2>
+ <p class="lead">The step it is on, how full the backpack is, trips, tokens and lost bags. Press F7 and the window lies over the running game, without stopping it.</p>
+ <p class="lead">Pick one of six themes and three slot shapes to make it yours.</p></div>
+ <figure><img src="img/run.jpg" width="960" height="640" alt="The app during a run: 36 minutes, 8 honey trips, 521 tokens, no bags lost" loading="lazy"><figcaption>A real run on one laptop, 29 December 2026. Your numbers depend on your bees and gear.</figcaption></figure>
+</div></section>
+
+<section class="band" id="pattern"><div class="in two">
+ <div><canvas id="pad" width="880" height="1000" role="img" aria-label="Pine Tree Forest from above. Draw a line with the mouse or a finger to make a walking pattern"></canvas></div>
+ <div><h2>Draw the way it walks</h2>
+ <p class="lead">Drag a line across the field. The app has the same drawing board, and turns your line into a small file you can share with friends.</p>
+ <div class="pick" id="pick"></div>
+ <pre id="code" tabindex="0" aria-label="The pattern as text"></pre>
+ <div class="pick" style="margin:14px 0 0"><button id="copy">Copy pattern</button></div>
+ <p class="small">Save the text as a <b>.py</b> file and press Import .py in the app. Pattern files are read as data and never run, so patterns from other players are safe to open.</p></div>
+</div></section>
+
+<section class="band honey" id="discord"><div class="in">
+ <div class="two">
+  <div><h2>Check on your bees from your phone</h2>
+  <p class="lead">Give the macro a channel link and it posts every trip, with a picture of the game if you want, and graphs every hour. Add a bot of your own and you can ask it things.</p></div>
+  <img src="img/commands.png" width="960" height="640" alt="The Discord commands page of the app, with the steps to add a bot" loading="lazy">
+ </div>
+ <dl id="cmds"></dl>
+</div></section>
+
+<section class="band" id="start"><div class="in">
+ <h2>From download to first honey</h2>
+ <ol class="steps">
+  <li><h3>Get the app</h3><p>One file, nothing to install. Windows may warn you, because the app is not signed.</p></li>
+  <li><h3>Join Bee Swarm</h3><p>Stand on your hive pad, or let the macro claim a free hive for you.</p></li>
+  <li><h3>Press F8</h3><p>It takes over the mouse and keyboard. Keep the game in front.</p></li>
+  <li><h3>Press F8 again</h3><p>That stops it. You can also stop it from Discord.</p></li>
+ </ol>
+ <div id="release"><p><b>Not out yet.</b> Amber Trail is in private testing. The download and the source code will appear here with the first public release.</p></div>
+</div></section>
+
+<section class="band pine" id="limits"><div class="in">
+ <h2>Know this before you use it</h2>
+ <div class="limits">
+  <div><h3>You need a glider or parachute</h3><p>The route for players who walk everywhere is not finished.</p></div>
+  <div><h3>Tested at 2560 × 1440 only</h3><p>Other screen sizes may work, but nobody has checked them yet.</p></div>
+  <div><h3>It can still lose a bag</h3><p>When it gets lost for good, it resets, and the pollen in that bag is gone.</p></div>
+  <div><h3>Macros can break the rules</h3><p>Roblox or the game may act against automation. You use it at your own risk.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="questions"><div class="in">
+ <h2 style="margin-bottom:28px">Questions</h2>
+ <details open><summary>Is it really free?</summary><p>Yes. There is no paid version and no key system. The code is under the GPL-3.0 licence, so it has to stay open.</p></details>
+ <details><summary>Does it need my Roblox password?</summary><p>No, and never give it to any macro. You sign in to Roblox yourself, the way you always do.</p></details>
+ <details><summary>Can I use my computer while it runs?</summary><p>Not for other things. The game has to stay in front, and the macro stops by itself when you switch windows.</p></details>
+ <details><summary>Does it do other fields or quests?</summary><p>Not yet. It knows Pine Tree Forest. More fields, quests and crafting are planned.</p></details>
+ <details><summary>Who can start and stop it through Discord?</summary><p>Only the owner of the bot. Others in the server can ask for numbers and pictures.</p></details>
+</div></section>
+
+<footer><div class="in">
+ <p>Routes, cannon timing and quest lists come from <a href="https://github.com/NatroTeam/NatroMacro">Natro Macro</a>, under GPL-3.0. Thank you.</p>
+ <p>Not affiliated with Roblox or Onett, the maker of Bee Swarm Simulator.</p>
+</div></footer>
+
+<script>
+{
+/* Set these two when the macro is public. The button then appears by itself. */
+const DOWNLOAD='',SOURCE='';
+const $=i=>document.getElementById(i);
+if(DOWNLOAD){const p=document.createElement('p'),a=document.createElement('a');p.textContent='For Windows 10 and 11. Extract the folder, then open AmberTrail.exe.';a.className='go';a.href=DOWNLOAD;a.textContent='Download Amber Trail';$('release').replaceChildren(p,a);
+ if(SOURCE){const s=document.createElement('a');s.href=SOURCE;s.textContent='Source code';$('release').append(s)}}
+
+/* the bee follows the trip */
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,way=$('way'),bee=$('bee'),len=way.getTotalLength();
+const put=d=>{const a=way.getPointAtLength(d%len),b=way.getPointAtLength((d+2)%len);bee.setAttribute('transform',`translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI})`)};
+put(len*.42);
+
+const CMDS=[['See how it goes',[['/progress','Live view that updates itself for 10 minutes'],['/screenshot','The game right now'],['/graph','Honey, backpack and tokens over time'],['/trips','Time and honey of the last trips']]],
+ ['Do the maths',[['/calculate','Honey of the last hours, and what that makes in a day'],['/goal 2B','How long until you have that much'],['/honey','Current honey and honey per hour'],['/backpack','How full, and when it is ready']]],
+ ['Take control, owner only',[['/start and /stop','From anywhere, while the app is open'],['/finish','Bring this bag home, then stop'],['/returnat 90','When to go home'],['/pattern Snake','For the next start']]]];
+$('cmds').innerHTML=CMDS.map(([h,q])=>`<div><h3>${h}</h3>${q.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</div>`).join('');
+
+/* pattern board: tiles from the middle of the field, east and north, the same numbers the app uses */
+const c=$('pad'),x=c.getContext('2d'),K=40,MX=c.width-9*K,MY=c.height-10*K,E=[-5,7.5],N=[-9,9];
+const round=(f,n)=>Array.from({length:n},(_,i)=>f(i));
+const P={'Middle loop':[[0,3.5],[2.5,2.5],[3.5,0],[2.5,-2.5],[0,-3.5],[-2.5,-2.5],[-3.5,0],[-2.5,2.5]],Snake:[[-3.5,4],[3.5,4],[3.5,2],[-3.5,2],[-3.5,0],[3.5,0],[3.5,-2],[-3.5,-2],[-3.5,-4],[3.5,-4]],
+ 'Figure eight':round(t=>[3.6*Math.sin(t*Math.PI/8),4*Math.sin(t*Math.PI/4)/1.4],16),Spiral:round(t=>[.27*(t+1)*Math.cos((t+1)*.7),.27*(t+1)*Math.sin((t+1)*.7)],16)};
+let pts=P['Figure eight'],name='Figure eight',draw=false,at=0;
+const px=([e,n])=>[MX+e*K,MY-n*K],clamp=(v,[a,b])=>Math.min(b,Math.max(a,v)),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const css=n=>{const s=document.createElement('i');s.style.color=`var(${n})`;document.body.append(s);const v=getComputedStyle(s).color;s.remove();return v};
+let col;const colours=()=>{col=Object.fromEntries(['field','petal','blue','leaf','leaf2','honey'].map(k=>[k,css('--'+k)]))};colours();
+const field=document.createElement('canvas');field.width=c.width;field.height=c.height;
+const ground=()=>{const g=field.getContext('2d');g.fillStyle=col.field;g.fillRect(0,0,c.width,c.height);
+ for(let i=0;i<22;i++)for(let j=0;j<25;j++){if((i*7+j*5)%11>6)continue;const X=i*K+20,Y=j*K+20;g.fillStyle=(i+j)%3?col.blue:col.petal;for(const[a,b]of[[-5,0],[5,0],[0,-5],[0,5]]){g.beginPath();g.arc(X+a,Y+b,5.4,0,7);g.fill()}g.fillStyle=col.honey;g.beginPath();g.arc(X,Y,3.2,0,7);g.fill()}
+ for(const[X,Y,r]of[[90,90,210],[c.width-20,30,120],[60,c.height-60,170]]){g.fillStyle=col.leaf;g.beginPath();for(let k=0;k<9;k++)g.lineTo(X+r*Math.cos(k*.698+.3)*(k%2?.92:1.06),Y+r*Math.sin(k*.698+.3)*(k%2?1.05:.94));g.fill();g.fillStyle=col.leaf2;g.beginPath();for(let k=5;k<9;k++)g.lineTo(X+r*Math.cos(k*.698+.3),Y+r*.95*Math.sin(k*.698+.3));g.lineTo(X,Y);g.fill()}};ground();
+const loop=()=>pts.length>2&&dist(pts[0],pts[pts.length-1])<3?[...pts,pts[0]]:[...pts,...[...pts].reverse().slice(1)];
+const paint=()=>{x.drawImage(field,0,0);x.setLineDash([12,14]);x.strokeStyle='#ffffffcc';x.lineWidth=3;const[a,b]=px([E[0],N[1]]),[d,e]=px([E[1],N[0]]);x.strokeRect(a,b,d-a,e-b);x.setLineDash([]);
+ const q=(draw?pts:loop()).map(px);x.lineJoin=x.lineCap='round';for(const[w,s]of[[20,'#10271e'],[12,'#f5b301']]){x.lineWidth=w;x.strokeStyle=s;x.beginPath();q.forEach(p=>x.lineTo(...p));x.stroke()}
+ if(!draw&&q.length>1){let L=0;const S=q.slice(1).map((p,i)=>dist(p,q[i]));let t=at%S.reduce((u,v)=>u+v,0),i=0;while(i<S.length-1&&t>S[i])t-=S[i++];const f=S[i]?t/S[i]:0,X=q[i][0]+(q[i+1][0]-q[i][0])*f,Y=q[i][1]+(q[i+1][1]-q[i][1])*f;
+  x.save();x.translate(X,Y);x.rotate(Math.atan2(q[i+1][1]-q[i][1],q[i+1][0]-q[i][0]));x.strokeStyle='#10271e';x.lineWidth=4;x.fillStyle='#fff';for(const s of[-1,1]){x.beginPath();x.ellipse(-6,s*24,15,20,0,0,7);x.fill();x.stroke()}x.fillStyle='#f5b301';x.beginPath();x.ellipse(0,0,34,21,0,0,7);x.fill();x.stroke();x.lineWidth=9;x.beginPath();x.moveTo(-12,-17);x.lineTo(-12,17);x.moveTo(5,-18);x.lineTo(5,18);x.stroke();x.restore()}};
+const text=()=>{const r=pts.map(p=>`(${p.map(v=>+v.toFixed(1)).join(', ')})`),o=[];for(let i=0;i<r.length;i+=4)o.push('    '+r.slice(i,i+4).join(', ')+',');$('code').textContent=`# Amber Trail pattern: ${name}\npattern = [\n${o.join('\n')}\n]\n`};
+const pick=()=>{$('pick').innerHTML=Object.keys(P).map((n,i)=>`<button id="p${i}" data-n="${n}" aria-pressed="${n===name}">${n}</button>`).join('')};
+const show=()=>{pick();text();paint()};
+$('pick').addEventListener('click',e=>{const n=e.target.dataset.n;if(n){name=n;pts=P[n];at=0;show();$('p'+Object.keys(P).indexOf(n)).focus()}});
+const spot=e=>{const r=c.getBoundingClientRect();return[clamp(((e.clientX-r.left)*c.width/r.width-MX)/K,E),clamp((MY-(e.clientY-r.top)*c.height/r.height)/K,N)]};
+/* drop points that lie almost on a straight line, like the app does */
+const thin=q=>{if(q.length<3)return q;const a=q[0],b=q[q.length-1],l=dist(a,b);let k=0,m=0;q.forEach((p,i)=>{const d=l>.01?Math.abs((b[0]-a[0])*(a[1]-p[1])-(a[0]-p[0])*(b[1]-a[1]))/l:dist(p,a);if(d>m){m=d;k=i}});return m>.35?[...thin(q.slice(0,k+1)).slice(0,-1),...thin(q.slice(k))]:[a,b]};
+let before;
+c.addEventListener('pointerdown',e=>{before=[pts,name];draw=true;pts=[spot(e)];name='My pattern';c.setPointerCapture(e.pointerId);paint()});
+c.addEventListener('pointermove',e=>{if(!draw)return;const p=spot(e);if(dist(p,pts[pts.length-1])>.15){pts.push(p);paint()}});
+const end=()=>{if(!draw)return;draw=false;pts=thin(pts);if(pts.length<2||pts.length===2&&dist(...pts)<.5)[pts,name]=before;at=0;show()};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('code'));$('copy').textContent='Selected, press Ctrl+C'}setTimeout(()=>$('copy').textContent='Copy pattern',2000)});
+show();document.fonts?.ready.then(paint);
+const again=()=>{colours();ground();paint()};matchMedia('(prefers-color-scheme:dark)').addEventListener('change',again);const eye=new MutationObserver(again);eye.observe(document.documentElement,{attributeFilter:['data-theme']});
+/* the film plays only while it is in view, and only for people who like motion */
+if(!calm){const v=$('film'),fo=new IntersectionObserver(q=>q.forEach(e=>e.isIntersecting?v.play().catch(()=>{}):v.pause()),{threshold:.35});fo.observe(v);
+ let old=performance.now(),d=len*.42;const seen=new Set(),io=new IntersectionObserver(q=>q.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target)));io.observe($('scene'));io.observe(c);
+ const tick=t=>{const s=Math.min(.05,(t-old)/1000);old=t;if(seen.has($('scene'))){d+=s*120;put(d)}if(seen.has(c)&&!draw){at+=s*170;paint()}requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+}
+</script>
+</body>
+</html>
