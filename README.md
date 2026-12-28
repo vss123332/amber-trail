@@ -60,6 +60,12 @@ This is a community project. You don't have to write code to help:
 
 [CHANGELOG.md](CHANGELOG.md) tells what went wrong so far, why, and how it was fixed.
 
+## Owner
+
+Created and owned by [vss123332](https://github.com/vss123332). Thank you to everyone who uses it, reports problems or helps to improve it.
+
+**Discord server:** coming soon.
+
 ## Credits and licence
 
 Routes, cannon timing, Beesmas stops and quest lists come from [Natro Macro](https://github.com/NatroTeam/NatroMacro) (GPL-3.0). Amber Trail is GPL-3.0 as well, see [LICENSE](LICENSE): you may use, change and share it, and your version has to stay open too.
