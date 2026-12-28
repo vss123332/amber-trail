@@ -11,6 +11,10 @@ What changed, and which problems it solved. Problems are described the way playe
 - **Royal Jelly Dispenser, Stockings, Feast, Snow Machine, Samovar, Lid Art and Gummy Beacon:** routes from Natro Macro are in the code, but do not arrive yet.
 - **The way to the Blender** is not known yet, so there is no crafting.
 
+## Not released yet
+
+- **"It stops in front of my hive and then searches the whole row."** It stood just off the pad. It now touches the hive wall first and steps onto the pad from there. Not tried in the game yet.
+
 ## 5.7.4
 
 - Claims a free hive by following the red beam the game draws, also with pollen in the backpack.
