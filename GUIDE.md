@@ -1,39 +1,62 @@
-# Amber Trail 5.7.4 • Pine Tree Forest
+# Amber Trail 6.2.1
 
-Close any older Amber Trail window first. Both would react to F8.
+Close any older Amber Trail window first. All of them would react to F8.
+
+![The dashboard during a real run](docs/img/dashboard.jpg)
 
 ## Start
 
-1. In Bee Swarm, stand on your own hive pad or in Pine Tree Forest. Close menus and chat.
-2. Press **Start** or **F8**. Press F8 again to stop. Switching windows stops it too.
+1. In Bee Swarm, stand on your own hive pad. Close menus and chat.
+2. Press **Start** or **F8**. The game moves into the dashboard, and the macro takes over mouse and keyboard.
+3. Press **F8** again to stop. The game goes back to where it was when you close the app.
 
-Each trip: red cannon, glide to Pine Tree Forest, gather in the middle, blue cannon and glide home, make honey, repeat. The macro moves the camera itself, so leave the right mouse button alone. If you do turn the camera, it lines it up again.
+| Key | What it does |
+|---|---|
+| F8 | Start and stop |
+| F6 | Pause and go on |
+| F7 | Makes the game larger and smaller. In window mode: shows and hides the app over the game |
 
-**Resetting or dying deletes the pollen you carry.** The macro resets only with an empty bag, or as a last resort when it cannot get home. "Bags lost" counts those.
+Each trip: cannon and glider to the field, gather, fly home, make honey, repeat. The macro moves the camera itself, so leave the right mouse button alone. If you do turn the camera, it lines it up again.
 
-**How it knows where it is:** the macro compares the view with a built-in map of Pine Tree Forest and the ground around it. That gives the place and the camera direction, by day and night, also over harvested ground and in the pumpkin field next door. When a wall or a tree hides everything, it walks out from under it first.
+**When another window comes to the front**, the macro lets go of all keys and waits. It goes on when the game is back.
 
-**Your hive:** after joining a server the macro follows one of the red beams to a free hive and claims it, also with pollen in the backpack. After the first trip it remembers where the hive is and walks straight there.
+**Resetting or dying deletes the pollen you carry.** The macro resets only with an empty or nearly empty bag, or as a last resort when it cannot get home. "Bags lost" counts those.
+
+**Your hive:** after joining a server the macro follows one of the red beams to a free hive and claims it. After the first trip it remembers where the hive is and walks straight there.
 
 ## Pages
 
-- **Run**: the current step, the backpack and the counters.
-- **Pattern**: pick a pattern, or draw a line on the field and save it. Patterns are small Python files (`pattern = [(east, north), ...]` in tiles from the middle), read as data and never executed. Import and export share them. *Free* collects tokens anywhere, *Near the line* leaves it for at most 4 tiles, *Line only* ignores tokens. The white dashed box is where the macro can track its position.
+- **Dashboard**: the current step, the backpack as a honeycomb, honey, time and lost bags.
+- **Fields**: click a field and the macro works there. During a run the bag goes home first. Clicking a field switches quests off. *Often flies twice* means that the first flight often lands beside that field.
+- **AI Vision**: what the macro sees, which field it thinks it is in, how sure it is and why. *Dodge creatures* lets it step aside for monsters while it gathers. *Save this view* teaches it a place. *Library* shows all maps and views.
+- **Boosters** (experimental): the trip to the Red Field Booster: *For quests*, *Whenever ready* or *Never*. It may not arrive.
+- **Navigation**: the way to the booster step by step, with position and landmarks. Failed trips are kept with pictures in `%LOCALAPPDATA%\AmberTrail\navigation`.
+- **Quests**: *Read my quests* reads the quest log of the game. *Do my quests* puts quests before normal gathering. Every quest and every bear has a switch. Bears it visits: Polar, Brown, Black and Spirit Bear. Parts marked *by hand* are up to you.
+- **Tokens**: the order in which it goes for tokens, with a switch for each kind. *Free* collects tokens anywhere, *Near the line* leaves the pattern for at most 4 tiles, *Line only* ignores tokens. *Circles over the game* marks what it sees.
+- **Pattern**: pick a pattern, or draw a line on the field and save it. Patterns are small Python files (`pattern = [(east, north), ...]` in tiles from the middle), read as data and never executed.
 - **Slots**: *Scan hotbar* reads your seven items from the game. Choose per slot: off, on arrival, every so often in the field, or at the hive. Before each press the macro checks that the same item is still there. Slots use up your items.
-- **Console**: every check and move as text, for example *Resetting character*, *Checking hive direction*, *Token seen, 2.3 tiles away*. While the macro runs, a small copy lies over the bottom left of the game. It takes no clicks and Windows leaves it out of screen captures, so the macro does not see it (your own recordings will not show it either). *Copy* puts the last 1000 lines on the clipboard.
-- **Item markers** (switch on the Console page): rings on the game show the items the macro sees, a pink ring and line the one it walks to.
-- **F7** shows and hides the app over the running game. Opening it from the taskbar works too. The game keeps the keyboard, so typing in the app needs a stopped run. While the pointer is on the app the tool stops swinging; 3 seconds after you leave the mouse alone the macro takes it back.
+- **Statistics**: every session with honey, trips and graphs. Only measured numbers; "-" when something could not be read.
+- **Console**: every check and move as text. *Copy* puts the last lines on the clipboard, which helps when you report a problem.
 - **Discord**: posts your progress to a channel. In Discord, open the settings of a channel on your own server, then Integrations, Webhooks, New Webhook, Copy Webhook URL. In the app press *Paste link*, then *Send test*. Each trip gets one message that updates every 30 seconds; problems and the end of a run get their own. Every hour, and at the end of a run of 5 minutes or more, comes a report with graphs: honey per second, backpack, tokens and activity. *Include screenshots* adds a picture of the game window to each report; chat and player names can be visible in it. The link is stored unencrypted in `%LOCALAPPDATA%\AmberTrail\run.json`. Anyone who has it can post in that channel, so do not share that file.
 - **Discord, Commands**: slash commands in your own server, for example `/progress` (updates itself for 10 minutes), `/calculate`, `/goal 2B`, `/graph` or `/screenshot`. This needs a bot of your own, because a webhook can only send. On the Discord developer site: New Application, then Bot, Reset Token, Copy. In the app: *Paste token*, then *Add bot*. The token is stored encrypted for your Windows account. Commands work while the app is open on the computer. Everyone in the server can ask for numbers and pictures; only the owner of the bot can use `/start`, `/stop`, `/finish`, `/returnat`, `/pattern`. All commands: `/progress`, `/calculate`, `/honey`, `/backpack`, `/goal`, `/stats`, `/trips`, `/graph`, `/screenshot`, `/console`, `/settings`, `/start`, `/stop`, `/finish`, `/returnat`, `/pattern`, `/help`.
-- **Settings, Extra stops** (off at first): between trips, with an empty backpack, walks to the Blueberry Dispenser every 4 hours, the Honey Wreath every 30 minutes, the Gingerbread House every 2 hours and the Candles every 4 hours, and comes back with a reset. What the game has not unlocked for you yet is skipped and tried again later.
-- **Settings**: when to return, walking speed, glider, and the classic tools.
-- **Look**: six themes and three slot shapes.
+- **Settings, General**: when to return, one trip or many, sounds, the classic tools, and *Extra stops* (off at first): between trips, with an empty backpack, it walks to the Blueberry Dispenser every 4 hours, the Honey Wreath every 30 minutes, the Gingerbread House every 2 hours and the Candles every 4 hours.
+- **Settings, Performance**: three levels for slow and fast computers, animations, and *Game inside this window*. Switch that off for a small window with the game at its own size.
+- **Settings, Navigation**: walking speed, glider, and your hive.
+- **Look**: seven themes and three slot shapes.
+
+## When something goes wrong
+
+- **It does not find the field.** Close the quest log and other menus in the game, then start again. If it happens often, switch off *Game inside this window* in Settings, Performance.
+- **The Start button asks you to close a window.** Another Amber Trail is open. Close it.
+- **It walks oddly after a lag.** The game drops key presses when it stutters. Close other heavy programs, or pick *Low performance*.
+- Still stuck? [Open an issue](https://github.com/vss123332/amber-trail/issues/new/choose) with the last lines of the Console page.
 
 ## Limits
 
 - Players without a glider: the walking route does not reach the field yet.
-- It does not tell token types apart, reconnect after a disconnect, or avoid monsters.
-- The game window must be large. It was tested at 2560x1440 only.
+- It does not reconnect after a disconnect.
+- It dodges creatures only while gathering, not on the way.
+- It was tested at 2560 × 1440 only. On small screens it keeps the small window.
 - F9 also stops, but it is the Roblox developer console key. The app closes the console again.
 - Automation can go against the rules of Roblox or the game. Use it at your own risk.
 

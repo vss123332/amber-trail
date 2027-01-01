@@ -3,7 +3,8 @@ import ctypes as c,io,math,re,time
 from ctypes import wintypes as w
 from pathlib import Path
 import cv2 as cv,numpy as np
-from PIL import Image,ImageDraw,ImageFont,ImageGrab
+from PIL import Image,ImageDraw,ImageFont
+import screen
 _u=c.WinDLL('user32');_u.GetClientRect.argtypes=_u.ClientToScreen.argtypes=[w.HWND,c.c_void_p]
 BOX=(-245,18,-15,66)          # the honey counter, in pixels from the middle of the game's top edge
 _file=Path(__file__).resolve().parent/'digits.npz'
@@ -36,7 +37,7 @@ def read(h):
     """The honey total shown in the game window h right now, or None."""
     r,p=w.RECT(),w.POINT()
     if not _u.GetClientRect(h,c.byref(r)) or not _u.ClientToScreen(h,c.byref(p)) or r.right<600:return None
-    x=p.x+r.right//2;return honey(np.asarray(ImageGrab.grab((x+BOX[0],p.y+BOX[1],x+BOX[2],p.y+BOX[3]),all_screens=True)))
+    x=p.x+r.right//2;return honey(screen.grab(x+BOX[0],p.y+BOX[1],BOX[2]-BOX[0],BOX[3]-BOX[1]))
 def short(v):
     for size,name in ((1e15,'Qd'),(1e12,'T'),(1e9,'B'),(1e6,'M'),(1e3,'K')):
         if abs(v)>=size:v/=size;return f'{v:.{3 if abs(v)<10 else 2 if abs(v)<100 else 1}f}'.rstrip('0').rstrip('.')+name

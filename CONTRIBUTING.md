@@ -17,7 +17,7 @@ Never post your Discord webhook link, your bot token or `run.json`. They let oth
 
 1. Fork the repository and make a branch.
 2. Change one thing at a time.
-3. Run the checks: `py test_bot.py`, and `py test_pinerun.py` if you have the pictures (see below).
+3. Run the checks: `py test_bot.py`, and the others if you have the pictures (see below).
 4. Try it in the game. Say in the pull request how many trips you ran, and on which screen size.
 5. Open the pull request. It gets reviewed, and merged when it holds up.
 
@@ -25,11 +25,21 @@ Never post your Discord webhook link, your bot token or `run.json`. They let oth
 
 | File | What it does |
 |---|---|
-| `pinerun.py` | The trip: cannons, gathering, the way home, making honey |
-| `atlas.py`, `area.npz` | Finds place and camera direction on the map of the area |
-| `buildmap.py` | Makes that map from recorded screenshots |
+| `pinerun.py` | The trips: cannons, gathering, the way home, making honey |
+| `states.py` | What the macro is doing, with a time limit and a way out for each state |
+| `fields.py`, `structure.npz` | Which field is this, and how sure is that |
+| `atlas.py`, `area.npz`, `field_*.npz` | Finds place and camera direction on the map of a field |
+| `quests.py`, `ocr.ps1` | Reads the quest log and plans the work |
+| `creature.py`, `simcreature.py` | Follows creatures and steps aside, and a simulation of that |
+| `booster.py`, `landmarks.py` | The trip to the Red Field Booster, and the signs on the way |
+| `feat.py`, `nn.py`, `tokens.npz` | Tells the kinds of tokens apart |
+| `buildmap.py`, `buildfield.py`, `growfield.py`, `buildrefs.py` | Make the maps from recorded screenshots |
+| `evalnew.py`, `evalmulti.py` | Measure how often fields are recognised |
 | `beesmas.py`, `importnatro.py`, `natro.dat.json` | Extra stops, and the routes and quest lists from Natro Macro |
-| `ui.py`, `console.py` | The window, the console and the item rings |
+| `ui.py`, `skin.py`, `comb.py`, `vision.py` | The window, its look, the honeycomb and the AI Vision page |
+| `dock.py`, `board.py` | The full-screen dashboard with the game in it |
+| `screen.py`, `console.py` | Reading the screen, the console and the item rings |
+| `history.py` | The sessions on the Statistics page |
 | `report.py`, `hourly.py`, `bot.py` | Discord reports, graphs and slash commands |
 | `patterns.py`, `hotbar.py` | Walking patterns and hotbar slots |
 | `finder.onnx`, `learn/` | The token finder and how it was trained |
@@ -43,7 +53,7 @@ Never post your Discord webhook link, your bot token or `run.json`. They let oth
 
 ## The missing test pictures
 
-`test_pinerun.py` needs a folder `testdata/` with game screenshots. It is not in the repository, because the pictures show the names of other players. If you want to work on recognition, ask in an issue.
+All tests except `test_bot.py` need a folder `testdata/` with game screenshots. It is not in the repository, because the pictures show the names of other players. If you want to work on recognition, ask in an issue.
 
 ## Licence
 

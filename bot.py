@@ -180,7 +180,7 @@ class Bot:
             except urllib.error.HTTPError as ex:
                 if ex.code==401:s.state='Discord does not accept this token';return
                 s.state=f'Discord answered with error {ex.code}, trying again'
-            except (OSError,ValueError,KeyError):s.state='No connection, trying again'
+            except Exception:s.state='No connection, trying again'          # whatever a broken line sends, the thread has to live on
             pause=5 if time.monotonic()-t>120 else min(300,pause*2);s.off.wait(pause)          # Discord limits how often a bot may connect
     def session(s):
         s.setup();w=Socket(HOST,'/?v=10&encoding=json',s.plain)

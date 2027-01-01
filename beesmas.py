@@ -18,15 +18,20 @@ STOPS={
  'gummybeacon':('Gummy Beacon',28800,.5,[]),
  'blueberrydis':('Blueberry Dispenser',14400,.5,[]),
  'royaljellydis':('Royal Jelly Dispenser',79200,10,[]),
+ 'redboost':('Red Field Booster',2700,1,[]),
 }
+BOOST=('redboost',)          # has a navigator of its own, booster.py
 ITEMS=('blueberrydis','royaljellydis')          # not part of the event
 READY=('wreath','gingerbread','candles','blueberrydis')          # routes that arrived in the game; the others still need work
 _file=Path(__file__).resolve().parent/'natro.dat.json';_data=None
-def way(key):
-    """The route from the hive. On foot where there is one: walked steps are measured, flights are not."""
+def route(name):
     global _data
     if _data is None:_data=json.loads(_file.read_text(encoding='utf8'))
-    r=_data['routes']['gtc-'+key];return r.get('any') or r.get('walk') or r['cannon']
+    return _data['routes'][name]
+def way(key):
+    """The route from the hive. On foot where there is one: walked steps are measured, flights are not."""
+    r=route('gtc-'+key);r=r.get('any') or r.get('walk') or r['cannon']
+    return r
 class Diary:
     """When each stop was last collected, kept on disk so a restart does not walk there for nothing."""
     def __init__(s,file):

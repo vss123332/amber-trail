@@ -2,45 +2,84 @@
 import collections,math,time,tkinter as tk
 class Log:
     """Newest lines last, as [time, text, times in a row, headline]. Written by the macro's thread, read by the window."""
-    def __init__(s):s.rows=collections.deque(maxlen=1000);s.n=0
+    def __init__(s):s.rows=collections.deque(maxlen=1000);s.faults=collections.deque(maxlen=200);s.n=0;s.file=None
+    def keep(s,path):
+        """Also write to a file from now on, for looking into a bad night. The one from the last run is kept as well."""
+        try:
+            if s.file:s.file.close()
+            if path.exists():path.replace(path.with_suffix('.old.txt'))
+            s.file=path.open('w',encoding='utf-8',buffering=1)
+        except OSError:s.file=None
     def add(s,text,head=False):
         last=s.rows[-1] if s.rows else None
         if last and last[1]==text:s.rows[-1]=[last[0],text,last[2]+1,last[3] or head]
         else:s.rows.append([time.strftime('%H:%M:%S'),text,1,head])
         s.n+=1
+        try:s.file and s.file.write(line(s.rows[-1])+'\n')
+        except (OSError,ValueError):s.file=None
     def last(s,n,back=0):
         rows=list(s.rows);end=len(rows)-back;return rows[max(0,end-n):end]
+    def fault(s,text):
+        """Something went wrong: kept in a list of its own, with the details in the file only."""
+        first,_,more=text.partition('\n');s.add(first,True);s.faults.append(s.rows[-1])
+        try:more and s.file and s.file.write(more+'\n')
+        except (OSError,ValueError):s.file=None
+    def bad(s,n,back=0):rows=list(s.faults);end=len(rows)-back;return rows[max(0,end-n):end]
     def text(s):return '\n'.join(line(q) for q in list(s.rows))
 def line(q):return f'{q[0]}  {"> " if q[3] else "  "}{q[1]}'+(f'  x{q[2]}' if q[2]>1 else '')
 def ghost(u,w):
     """Make a window click-through, never active, and invisible to screen captures. False when Windows cannot do the last."""
     h=u.GetAncestor(w.winfo_id(),2);u.SetWindowLongW(h,-20,u.GetWindowLongW(h,-20)|0x80000|0x20|0x8000000|0x80);return bool(u.SetWindowDisplayAffinity(h,0x11))
 class Markers:
-    """Rings around the items the macro sees, a line to the one it walks to, and the next point of the pattern."""
+    """Rings that stay on the items the macro sees, a line to the one it walks to, and the next point of the pattern.
+    Drawn many times between the macro's own looks: every ring is tied to its spot on the ground and moves only as the ground does."""
     KEY='#010203'          # this colour is see-through
+    gap=40          # milliseconds between two pictures, set by the performance mode
+    LINK,ITEM,GOAL='#5ad1ff','#ffb938','#ff4fa3'
     def __init__(s,u,root,box,screen):
         s.screen=screen;s.box=x,y,a,b=box;s.w=w=tk.Toplevel(root,bg=s.KEY);w.overrideredirect(True);w.attributes('-topmost',True,'-transparentcolor',s.KEY)
-        s.v=tk.Canvas(w,width=a,height=b,bg=s.KEY,highlightthickness=0,bd=0);s.v.pack();w.geometry(f'{a}x{b}+{x}+{y}');w.update_idletasks();s.ok=ghost(u,w)
-        if not s.ok:w.destroy()
-    def show(s,sight):
+        s.v=tk.Canvas(w,width=a,height=b,bg=s.KEY,highlightthickness=0,bd=0);s.v.pack();w.geometry(f'{a}x{b}+{x}+{y}');w.update_idletasks();s.ok=ghost(u,w);s.sight=None;s.here=None;s.last=time.monotonic();s.rings={};s.aim=None
+        v=s.v;s.line=v.create_line(0,0,0,0,width=3,dash=(8,6),state='hidden');s.dot=[v.create_oval(0,0,0,0,outline=c,width=k,state='hidden') for c,k in (('#101010',8),('#ffffff',5))];s.name=[v.create_text(0,0,fill=c,font=('Segoe UI Semibold',15),state='hidden') for c in ('#101010',s.GOAL)]
+        if s.ok:s.step()
+        else:w.destroy()
+    def show(s,sight):s.sight=sight
+    def step(s):
         if not s.ok:return
-        v=s.v;v.delete('all')
-        if not sight or time.monotonic()-sight['at']>1:return
-        # The picture behind these positions is a moment old: move them on by the way walked since.
-        a,b=s.box[2:];g=b/1440;keys=sight['keys'];n=sight['pace']*(time.monotonic()-sight['at']+.05)/math.sqrt(max(1,len(keys)))
-        right=sight['spot'][0]+n*(('A' in keys)-('D' in keys));bottom=sight['spot'][1]+n*(('W' in keys)-('S' in keys))
-        at=lambda q:s.screen(right-q[0],q[1]-bottom,a,b)
-        def ring(q,r,color,width):
-            x,y=at(q)
-            for c,k in (('#101010',width+3),(color,width)):v.create_oval(x-r*g,y-r*g,x+r*g,y+r*g,outline=c,width=k)
-            return x,y
-        for q in sight['items']:
-            if q!=sight['goal']:ring(q,34,'#ffb938',3)
-        x0,y0=at((right,bottom));q=sight['goal'] or sight['point'];color='#ff4fa3' if sight['goal'] else '#ffffff';x,y=ring(q,44 if sight['goal'] else 16,color,5)
-        d=math.dist((x,y),(x0,y0));r=(44 if sight['goal'] else 16)*g
-        if d>r+60*g:
-            f,e=60*g/d,(d-r)/d;v.create_line(x0+(x-x0)*f,y0+(y-y0)*f,x0+(x-x0)*e,y0+(y-y0)*e,fill=color,width=3,dash=(8,6))
-        v.create_text(x+1,y-r-15,text='Next item' if sight['goal'] else 'Next point',fill='#101010',font=('Segoe UI Semibold',15));v.create_text(x,y-r-16,text='Next item' if sight['goal'] else 'Next point',fill=color,font=('Segoe UI Semibold',15))
+        try:s.move(time.monotonic());s.w.after(s.gap,s.step)
+        except tk.TclError:s.ok=False
+    def move(s,now):
+        v,q=s.v,s.sight;dt=min(.1,now-s.last);s.last=now;a,b=s.box[2:];g=b/1440
+        if not q or now-q['at']>1:
+            s.here=None;s.clear();return
+        # Where the character is now: the last look, moved on by the way walked since, and drawn towards it gently so that nothing jumps.
+        keys=q['keys'];n=q['pace']/math.sqrt(max(1,len(keys)));walk=(n*(('A' in keys)-('D' in keys)),n*(('W' in keys)-('S' in keys)));age=now-q['at'];true=[q['spot'][k]+walk[k]*age for k in (0,1)]
+        if s.here is None or math.dist(true,s.here)>3:s.here=true
+        else:s.here=[h+w*dt+(t-h-w*dt)*min(1,7*dt) for h,w,t in zip(s.here,walk,true)]
+        def at(r,z):x,y=s.screen(s.here[0]-r,z-s.here[1],a,b);k=q.get('wide',1);return a/2+(x-a/2)/k,b/2+(y-b/2)/k          # some buffs widen the view
+        seen=set()
+        for i,r,z,kind in q['items']:
+            seen.add(i);m=s.rings.get(i)
+            if m is None:m=s.rings[i]=dict(at=[r,z],size=0.,seen=now,ink=[v.create_oval(0,0,0,0,outline=c) for c in ('#101010',s.ITEM)])
+            m['seen']=now;m['kind']=kind;m['at']=[p+(t-p)*min(1,5*dt) for p,t in zip(m['at'],(r,z))]
+        for i,m in list(s.rings.items()):
+            goal=i==q['goal'];want=0. if now-m['seen']>.3 else 44. if goal else 34.;m['size']+=(want-m['size'])*min(1,12*dt)
+            if want==0 and m['size']<4:
+                for k in m['ink']:v.delete(k)
+                del s.rings[i];continue
+            x,y=at(*m['at']);R=m['size']*g;W=5 if goal else 3
+            for k,c,w in zip(m['ink'],('#101010',s.GOAL if goal else s.LINK if m['kind']=='Token Link' else s.ITEM),(W+3,W)):v.coords(k,x-R,y-R,x+R,y+R);v.itemconfigure(k,outline=c,width=w)
+        m=s.rings.get(q['goal']);to=m['at'] if m else q['point'];s.aim=list(to) if s.aim is None or math.dist(to,s.aim)>12 else [p+(t-p)*min(1,14*dt) for p,t in zip(s.aim,to)]
+        x,y=at(*s.aim);x0,y0=at(*s.here);r=(44 if m else 16)*g;color=s.GOAL if m else '#ffffff';d=math.dist((x,y),(x0,y0))
+        for k in s.dot:v.coords(k,x-r,y-r,x+r,y+r);v.itemconfigure(k,state='hidden' if m else 'normal')
+        if d>r+60*g:f,e=60*g/d,(d-r)/d;v.coords(s.line,x0+(x-x0)*f,y0+(y-y0)*f,x0+(x-x0)*e,y0+(y-y0)*e);v.itemconfigure(s.line,state='normal',fill=color)
+        else:v.itemconfigure(s.line,state='hidden')
+        for k,o in zip(s.name,(1,0)):v.coords(k,x+o,y-r-16+o);v.itemconfigure(k,text=m['kind'] if m else 'Next point',state='normal')
+        v.itemconfigure(s.name[1],fill=color)
+    def clear(s):
+        for m in s.rings.values():
+            for k in m['ink']:s.v.delete(k)
+        s.rings={};s.aim=None
+        for k in (s.line,*s.dot,*s.name):s.v.itemconfigure(k,state='hidden')
     def close(s):
         if s.ok:s.ok=False;s.w.destroy()
 class Overlay:

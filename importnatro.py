@@ -22,13 +22,17 @@ def block(text,i):
             n+=(c=='{')-(c=='}')
             if n==0:return text[i+1:j],j+1
     raise ValueError('open block')
-def route(text,way,note):
+def route(text,way,note,home=False):
     """Steps of a route. way: 'walk' or 'cannon', for files that hold both."""
     text=strip(text)
     while m:=re.search(r'if\s*\(?\s*\(?MoveMethod\s*(!?=)\s*"(\w+)"\)?\s*\)?\s*(?=\{)',text,re.I):
         yes,j=block(text,m.end());no='';e=re.match(r'\s*else\s*(?=\{)',text[j:],re.I)
         if e:no,j=block(text,j+e.end())
         text=text[:m.start()]+(yes if (way==m[2].lower())==(m[1]=='=') else no)+text[j:]
+    if home:          # the last steps, along the hives, are done by sight
+        text=re.split(r'switch\s+HiveSlot|nm_Walk\([^\n]*\n\s*nm_Walk\(35, RightKey\)',text)[0]
+        while m:=re.search(r'if\s*\(\s*HiveBees\s*<\s*\d+\s*\)\s*(?=\{)',text):          # the longer way is for players with few bees
+            few,j=block(text,m.end());e=re.match(r'\s*else\s*(?=\{)',text[j:]);yes,k=block(text,j+e.end()) if e else ('',j);text=text[:m.start()]+yes+text[k:]
     while m:=re.search(r'switch\s+HiveSlot\s*(?=\{)',text,re.I):          # one way per hive: the one that starts at the ramp works from every hive
         body,j=block(text,m.end());case=[q for q in re.split(r'(?:case\s+[\d,\s]+|default)\s*:',body)[1:] if 'ramp' in q.lower()]
         if not case:raise ValueError('no case for the ramp')
@@ -55,13 +59,26 @@ def quests(text):
         body='\n'.join(re.sub(r'\s;.*$','',l) for l in text[a:a+b].splitlines())
         out[n]={q:json.loads(re.sub(r'\s+',' ',x)) for q,x in re.findall(r'"([^"]+)"\s*,\s*(\[\[.*?\]\s*\])',body,re.S)}
     return out
+TUNED={          # changed after trials in the game: these take the place of Natro's own
+ 'gtf-pineapple':{"cannon": [["ramp"], ["cannon"], ["down", "E"], ["wait", 0.1], ["up", "E"], ["down", "A"], ["wait", 1.85], ["tap", "space", 2], ["wait", 1.2], ["up", "A"], ["down", "S"], ["wait", 1.15], ["up", "S"], ["tap", "space", 1], ["turn", 4], ["wait", 2], ["go", "S", 11], ["go", "D", 22]]},
+ 'wf-rose':{"any": [["at", 29, 17.5], ["go", "WA", 5], ["go", "A", 9], ["go", "W", 41], ["go", "A", 9], ["go", "W", 28], ["go", "A", 8], ["go", "WA", 6], ["go", "S", 9], ["go", "A", 12]]},
+ 'wf-blueflower':{"any": [["turn", 2], ["go", "D", 24], ["go", "WD", 80]]},
+ 'gtq-brown':{"walk": [["ramp"], ["go", "SA", 44.75], ["go", "A", 42.5], ["go", "S", 10.5], ["go", "A", 22.5], ["turn", -2], ["go", "W", 40.0], ["go", "S", 1.2], ["go", "D", 15.0]], "cannon": [["ramp"], ["cannon"], ["down", "E"], ["wait", 0.1], ["up", "E"], ["down", "W"], ["down", "A"], ["wait", 1.5], ["tap", "space", 2], ["wait", 8.0], ["up", "W"], ["up", "A"], ["go", "D", 20.0], ["go", "A", 8.0], ["go", "DS", 3.0], ["go", "S", 2.0]]},
+ 'gtf-rose':{"walk": [["ramp"], ["go", "SA", 67.5], ["turn", 4], ["go", "W", 31.0], ["go", "A", 7.8], ["go", "S", 10.0], ["go", "D", 5.0], ["go", "W", 1.5], ["go", "A", 60.0], ["go", "D", 3.75], ["go", "W", 38.0], ["turn", -4], ["go", "D", 14.0], ["go", "WA", 15.0], ["go", "S", 1.0], ["wait", 0.2], ["go", "D", 16.0], ["go", "W", 49.0], ["turn", 2]], "cannon": [["ramp"], ["cannon"], ["turn", 2], ["down", "E"], ["down", "W"], ["wait", 0.1], ["up", "E"], ["wait", 0.58], ["tap", "space", 2], ["up", "W"], ["wait", 3.05], ["tap", "space", 1], ["wait", 2.0], ["go", "A", 12]]},
+ 'gtq-polar':{"walk": [["ramp"], ["go", "SA", 67.5], ["turn", 4], ["go", "W", 31.5], ["go", "A", 9.0], ["go", "S", 9.0], ["go", "A", 58.5], ["go", "W", 49.5], ["go", "A", 3.375], ["go", "W", 36.0], ["go", "D", 60.0], ["go", "S", 60.0], ["go", "A", 9.0], ["go", "W", 9.0], ["go", "S", 5.0], ["go", "D", 2.0]], "cannon": [["ramp"], ["cannon"], ["turn", -4], ["wait", 0.1], ["down", "E"], ["wait", 0.1], ["up", "E"], ["down", "W"], ["wait", 0.8], ["up", "W"], ["tap", "space", 2], ["wait", 2.4], ["tap", "space", 1], ["wait", 1.0], ["go", "SA", 7.0], ["go", "AW", 9.0], ["go", "W", 5.0], ["go", "S", 5.0], ["go", "D", 2.0]]},
+ 'gtf-mountaintop':{"walk": [["ramp"], ["go", "SA", 67.5], ["turn", 4], ["go", "W", 31.0], ["go", "A", 7.8], ["go", "S", 10.0], ["go", "D", 5.0], ["go", "W", 1.5], ["go", "A", 60.0], ["go", "D", 3.75], ["go", "W", 85.0], ["go", "D", 45.0], ["go", "S", 50.0], ["go", "D", 60.0], ["go", "WA", 15.75], ["go", "W", 13.5], ["turn", 4]], "cannon": [["ramp"], ["cannon"], ["down", "E"], ["wait", 0.1], ["up", "E"], ["wait", 3.6]]},
+ 'wf-pineapple':{"any": [["at", 9.7, 10.5], ["go", "W", 18], ["go", "D", 31.5], ["go", "A", 4], ["go", "S", 10], ["go", "D", 4], ["turn", -4], ["go", "W", 60], ["yellow"], ["down", "E"], ["wait", 0.1], ["up", "E"], ["wait", 3.0], ["go", "W", 34]]},
+ 'gtq-spirit':{"any": [["ramp"], ["cannon"], ["pad"], ["go", "D", 20], ["spring", "D", 4], ["go", "W", 1], ["go", "D", 5], ["leap", "D", 4], ["go", "D", 2], ["go", "W", 3], ["leap", "W", 6], ["pad"], ["go", "W", 2], ["go", "A", 1.3], ["go", "DW", 12], ["go", "W", 3], ["leap", "W", 5], ["go", "W", 6], ["go", "A", 2], ["go", "D", 6], ["leap", "D", 5], ["go", "W", 2], ["leap", "W", 6], ["go", "W", 12], ["go", "A", 12], ["leap", "A", 5], ["go", "W", 4], ["leap", "W", 6]]},
+ 'gtf-pepper':{"any": [["ramp"], ["cannon"], ["pad"], ["go", "D", 20], ["spring", "D", 4], ["go", "W", 1], ["go", "D", 5], ["leap", "D", 4], ["go", "D", 2], ["go", "W", 3], ["leap", "W", 6], ["pad"], ["go", "W", 2], ["go", "A", 1.3], ["go", "DW", 12], ["go", "W", 3], ["leap", "W", 5], ["go", "W", 6], ["go", "A", 2], ["go", "D", 6], ["leap", "D", 5], ["go", "W", 2], ["leap", "W", 6], ["go", "W", 12], ["go", "A", 12], ["leap", "A", 5], ["go", "W", 4], ["leap", "W", 6], ["go", "D", 28], ["go", "W", 4], ["leap", "W", 4], ["go", "D", 6], ["go", "W", 8], ["spring", "D", 5], ["go", "D", 4]]},
+ 'wf-pepper':{"any": [["turn", 2], ["go", "D", 42.0], ["turn", -4], ["go", "W", 45.0], ["go", "A", 50.0], ["go", "W", 49.0], ["turn", 2], ["go", "W", 13.5], ["go", "S", 1.5], ["go", "D", 10.0], ["go", "S", 2.7]]}}
 if __name__=='__main__':
     R={};odd={}
     for f in sorted(glob.glob('natro_src/paths_*.ahk')):
         n=os.path.basename(f)[6:-4];t=open(f,encoding='utf-8-sig').read()
         for way in ('walk','cannon'):
-            try:R.setdefault(n,{})[way]=route(t,way,lambda p,n=n:odd.setdefault(n,[]).append(p))
+            try:R.setdefault(n,{})[way]=route(t,way,lambda p,n=n:odd.setdefault(n,[]).append(p),n.startswith('wf-'))
             except (ValueError,KeyError) as ex:odd.setdefault(n,[]).append(repr(ex))
         if n in R and R[n].get('walk')==R[n].get('cannon'):R[n]={'any':R[n]['walk']}
+    R.update(TUNED)
     Q=quests(open('n.ahk',encoding='utf-8-sig').read());json.dump(dict(source='NatroTeam/NatroMacro, GPL-3.0',routes=R,quests=Q),open('natro.dat.json','w'),separators=(',',':'))
     print(len(R),'routes,',len(R)-len(odd),'fully understood');print({g:len(q) for g,q in Q.items()});print(json.dumps({k:sorted(set(v))[:3] for k,v in odd.items()},indent=0)[:3500])

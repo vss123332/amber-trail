@@ -1,10 +1,12 @@
 import ctypes as c, os,time,threading,sys,math
+os.environ.setdefault('OPENBLAS_NUM_THREADS','1')          # before numpy: it sets aside memory for every processor thread otherwise
 from ctypes import wintypes as w
 from pathlib import Path
 import tkinter as tk
 from PIL import Image, ImageTk, ImageGrab
 import cv2 as cv
 import numpy as np
+import screen
 u=c.windll.user32
 k=c.windll.kernel32
 u.SetProcessDPIAware()
@@ -193,7 +195,7 @@ def buff_speed(rgb,base):
 def read_speed(h,base):
     r=w.RECT();pt=w.POINT()
     if not u.GetClientRect(h,c.byref(r)) or not u.ClientToScreen(h,c.byref(pt)):return base
-    strip=np.asarray(ImageGrab.grab((pt.x,pt.y,pt.x+r.right,pt.y+148),all_screens=True))
+    strip=screen.grab(pt.x,pt.y,r.right,148)
     x=r.right//2+28
     y=barready(strip[:124,x:x+365])
     if y is None:return base
@@ -278,7 +280,7 @@ def hud(h):
     r=w.RECT();pt=w.POINT()
     if not u.GetClientRect(h,c.byref(r)) or not u.ClientToScreen(h,c.byref(pt)):raise Finished('Roblox unavailable')
     x=pt.x+r.right//2
-    return np.asarray(ImageGrab.grab((x-220,pt.y,x+393,pt.y+205),all_screens=True))
+    return screen.grab(x-220,pt.y,613,205)
 def barready(strip):
     # Check for both pale side borders surrounding the dark/colored gauge.
     for y in range(4,80):

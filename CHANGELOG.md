@@ -4,16 +4,48 @@ What changed, and which problems it solved. Problems are described the way playe
 
 ## Open problems
 
-- **Full bag lost near the hives.** After a good landing it can overshoot its own hive, search on the wrong line and give up. Seen in 1 of 10 bags on 29 December 2026. Planned: a map of the hive area, like the one for the field.
-- **The glide home can end early**, at the Instant Converter. The macro usually walks the rest.
+- **Red Field Booster.** In the last live test 0 of 3 trips arrived. 6.2.1 takes another way, which has only been tested in a simulation.
+- **A bag can still get lost.** 7 bags against 129 honey trips in 24 hours of runs with version 6.
+- **Some fields are harder to recognise**: Strawberry and Rose often need several looks. Clover, Bamboo, Mushroom, Stump and Coconut cannot be farmed yet.
 - **Not tested on other screen sizes** than 2560 × 1440.
 - **No glider:** the walking route does not reach the field.
 - **Royal Jelly Dispenser, Stockings, Feast, Snow Machine, Samovar, Lid Art and Gummy Beacon:** routes from Natro Macro are in the code, but do not arrive yet.
 - **The way to the Blender** is not known yet, so there is no crafting.
 
-## Not released yet
+## 6.2.1
 
-- **"It stops in front of my hive and then searches the whole row."** It stood just off the pad. It now touches the hive wall first and steps onto the pad from there. Not tried in the game yet.
+The first public release since 5.7.4. It contains everything from 5.8 to 6.2.
+
+- **The game sits inside a full-screen dashboard**, with the backpack, console and map around it. F7 makes it larger. Window mode is still there.
+- **Keys only reach the game.** When another window comes to the front the macro lets go of everything, and goes on when the game is back.
+- **"The quest log did not open."** In the smaller game window the quest list is shorter, so the macro did not see that it was open. The list stayed over the field and hid it. Fixed, tested with recorded pictures, not in a live run yet.
+- **Booster and Navigation pages**: the way to the Red Field Booster as steps that are checked one by one. Failed trips are kept with pictures. Experimental, see above.
+
+## 6.1
+
+- **Dodges creatures.** It reads their name plates, follows them and steps aside while gathering.
+
+## 6.0
+
+- **New window**, with a honeycomb that fills like your backpack.
+- **"It keeps searching for its place."** Fields are now recognised by comparing edges, planks, fences and flowers with a map of 15 fields. In the first live runs searching fell from 30% to under 1% of the time in the field.
+- **AI Vision** shows what the macro sees, how sure it is, and why. **Statistics** keeps every session.
+- Pause and resume with F6. When a boss defeats the character, that field is left alone for 15 minutes.
+
+## 5.10
+
+- **Choose a field**: twelve to pick from.
+- Token pictures on the Tokens page.
+
+## 5.9
+
+- **Quests page** with a switch for each quest, and Spirit Bear as the fourth bear.
+- **Token order**: 15 kinds, sorted by you.
+
+## 5.8
+
+- **Quests**: reads the quest log, gathers in the right fields and hands in.
+- **"It runs past the blue cannon and falls."** With speed buffs the character runs twice as fast. The macro now measures the speed and brakes in time.
 
 ## 5.7.4
 

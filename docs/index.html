@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Amber Trail macro</title>
-<meta name="claude:search" content="Website of Amber Trail, a free and open source macro for Bee Swarm Simulator on Windows. Shows an illustrated map of the trip it repeats, a video of the macro at work, its features, a field to draw a walking pattern on, the Discord commands, how to set it up and its limits. Snowy top-down game scene in white, pine green and honey yellow. Also known as: landing page, download page, product site.">
-<meta name="description" content="A free, open source macro for Bee Swarm Simulator. It grinds Pine Tree Forest, brings the pollen home and makes honey while you are away.">
+<meta name="claude:search" content="Website of Amber Trail, a free and open source macro for Bee Swarm Simulator on Windows. Shows an illustrated map of one trip, the dashboard during a real run, its features, a tour of its pages, a video, a field to draw a walking pattern on, the Discord commands, how to set it up and its limits. Snowy top-down game scene in white, pine green and honey yellow. Also known as: landing page, download page, product site.">
+<meta name="description" content="A free, open source macro for Bee Swarm Simulator. It gathers in twelve fields, does quests, dodges creatures and makes honey while you are away.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="Amber Trail, a free Bee Swarm Simulator macro">
+<meta property="og:description" content="Gathers in twelve fields, does quests, dodges creatures and makes honey. Free and open source, for Windows.">
+<meta property="og:image" content="https://vss123332.github.io/amber-trail/img/dashboard.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M17 1l14 8v16l-14 8-14-8V9z' fill='%23f5b301'/%3E%3Cpath d='M17 11l5 3v6l-5 3-5-3v-6z' fill='%23123b2b'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -46,6 +50,7 @@ header .words>*{max-width:455px}header .lead{color:var(--ink)}
 #scene .num{font-size:30px;font-weight:800}
 .trip{fill:none;stroke:var(--honey);stroke-width:6;stroke-linecap:round;stroke-dasharray:1 14}
 
+.shot img{width:100%;height:auto;border-radius:20px;box-shadow:0 30px 70px #0007}#tour{margin-top:28px}#tour img{width:100%;height:auto;display:block;border-radius:18px;box-shadow:0 24px 50px #0003}#tour p{margin-top:16px;font-size:18px;min-height:3.2em}
 .film{margin-top:clamp(28px,4vw,48px)}.film video{width:100%;aspect-ratio:16/9;background:#0b2419;border-radius:20px;box-shadow:0 30px 70px #0007}
 .does{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px clamp(22px,4vw,56px);margin-top:clamp(40px,5vw,64px)}
 .does li{border-top:3px solid var(--honey);padding-top:16px}.does p{color:var(--softpine);margin-top:6px;font-size:16px}
@@ -85,14 +90,14 @@ footer{background:var(--leaf);color:#eef7f1;padding:40px max(5vw,18px);font-size
 
 <nav><div class="in">
  <b><svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1l14 8v16l-14 8-14-8V9z" fill="#f5b301"/><path d="M15 11l5 3v6l-5 3-5-3v-6z" fill="#123b2b"/></svg>Amber Trail</b>
- <a href="#does">What it does</a><a href="#pattern">Patterns</a><a href="#discord">Discord</a><a href="#limits">Limits</a><a href="#start">Get it</a>
+ <a href="#does">What it does</a><a href="#run">Pages</a><a href="#pattern">Patterns</a><a href="#discord">Discord</a><a href="#limits">Limits</a><a href="#start">Get it</a>
 </div></nav>
 
 <header>
 <div class="words">
  <h1>Bee Swarm grinding while you do something else</h1>
- <p class="lead">Amber Trail flies to Pine Tree Forest, fills the backpack, brings the pollen home, makes honey and starts again. Free and open source, for Windows.</p>
- <div class="acts"><a class="go" href="#start">Get it free</a><a href="#does">Watch it work</a></div>
+ <p class="lead">Amber Trail gathers in the field you pick, does your quests, brings the pollen home and makes honey, again and again. Free and open source, for Windows.</p>
+ <div class="acts"><a class="go" href="#start">Get it free</a><a href="#does">See it work</a></div>
 </div>
 <svg id="scene" viewBox="-440 0 1420 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map of one trip: from the hive to the red cannon, flying to Pine Tree Forest, then with the blue cannon back to the hive">
 <defs>
@@ -131,25 +136,27 @@ footer{background:var(--leaf);color:#eef7f1;padding:40px max(5vw,18px);font-size
 <script>{const s=document.getElementById('scene'),m=matchMedia('(max-width:900px)'),f=()=>s.setAttribute('viewBox',m.matches?'366 0 546 700':'-440 0 1420 700');f();m.addEventListener('change',f)}</script>
 
 <section class="band pine" id="does"><div class="in">
- <h2>See what the macro sees</h2>
- <p class="lead">Rings mark the items it recognises, a line leads to the next one, and the console says what it is checking and why.</p>
- <figure class="film"><video id="film" src="img/film.mp4" poster="img/film.jpg" muted loop playsinline controls preload="metadata" width="1280" height="720" aria-label="The macro at work in the game, with item rings and the console"></video>
- <figcaption>Recorded in the game. Rings and console are drawn from the same code the app runs, because the app hides them from screen recorders. Player names are blurred.</figcaption></figure>
+ <h2>The game, inside its own dashboard</h2>
+ <p class="lead">Backpack, honey per hour, tokens and every step it takes, right under the game. New in version 6.2.</p>
+ <figure class="film shot"><img src="img/dashboard.jpg" width="1580" height="1440" alt="The dashboard during a real run: the game on top, below it backpack 74 percent, confidence 95 percent, 95.71 million honey per hour and 158 tokens, then the console">
+ <figcaption>A real run in Pine Tree Forest, 1 January 2027. One player name is blurred. Your numbers depend on your bees and gear.</figcaption></figure>
  <ul class="does">
-  <li><h3>Finds its own way</h3><p>It compares the view with a built-in map, so it knows where it stands and which way the camera points, by day and by night.</p></li>
-  <li><h3>Collects tokens</h3><p>A small trained model spots them on the ground and walks to the best ones first.</p></li>
-  <li><h3>Claims a hive</h3><p>After you join, it follows the red beam to a free hive and remembers where that is.</p></li>
-  <li><h3>Uses your hotbar</h3><p>Sprinkler on arrival, gumdrops every minute. It checks the item's picture before every press.</p></li>
-  <li><h3>Makes extra stops</h3><p>Blueberry Dispenser, Honey Wreath, Gingerbread House and Candles, between trips and with an empty bag.</p></li>
-  <li><h3>Leaves the game alone</h3><p>It only looks at the screen and presses keys. It never reads or changes the game's memory.</p></li>
+  <li><h3>Twelve fields</h3><p>Click one and it stays there, from Dandelion to Pepper Patch and Mountain Top.</p></li>
+  <li><h3>Does your quests</h3><p>It reads the quest log, gathers what is missing and hands in to Polar, Brown, Black and Spirit Bear.</p></li>
+  <li><h3>Knows where it is</h3><p>It compares the view with built-in maps, by day and by night, and tells you how sure it is.</p></li>
+  <li><h3>Your token order</h3><p>Fifteen kinds, sorted the way you like. Switch off what you don't want.</p></li>
+  <li><h3>Dodges creatures</h3><p>Mondo Chick comes closer? It steps aside while it gathers, then goes back to its pattern.</p></li>
+  <li><h3>Leaves the game alone</h3><p>It only looks at the screen and uses mouse and keyboard. It never reads or changes the game's memory.</p></li>
  </ul>
+ <figure class="film"><video id="film" src="img/film.mp4" poster="img/film.jpg" muted loop playsinline controls preload="metadata" width="1280" height="720" aria-label="The macro at work in the game, with item rings and the console"></video>
+ <figcaption>Recorded in the game with version 5.7.4. Rings and console are drawn from the same code the app runs, because the app hides them from screen recorders. Player names are blurred.</figcaption></figure>
 </div></section>
 
-<section class="band" id="run"><div class="in two">
- <div><h2>One window, everything in view</h2>
- <p class="lead">The step it is on, how full the backpack is, trips, tokens and lost bags. Press F7 and the window lies over the running game, without stopping it.</p>
- <p class="lead">Pick one of six themes and three slot shapes to make it yours.</p></div>
- <figure><img src="img/run.jpg" width="960" height="640" alt="The app during a run: 36 minutes, 8 honey trips, 521 tokens, no bags lost" loading="lazy"><figcaption>A real run on one laptop, 29 December 2026. Your numbers depend on your bees and gear.</figcaption></figure>
+<section class="band" id="run"><div class="in">
+ <h2>Take a look around</h2>
+ <p class="lead">Fourteen pages, seven themes. These pictures show sample data.</p>
+ <div class="pick" id="pages"></div>
+ <figure id="tour"><img id="page" src="img/fields.png" width="1136" height="640" alt="The Fields page"><p id="about" aria-live="polite">Click a field. The bag goes home first, then it moves there.</p></figure>
 </div></section>
 
 <section class="band" id="pattern"><div class="in two">
@@ -166,7 +173,7 @@ footer{background:var(--leaf);color:#eef7f1;padding:40px max(5vw,18px);font-size
  <div class="two">
   <div><h2>Check on your bees from your phone</h2>
   <p class="lead">Give the macro a channel link and it posts every trip, with a picture of the game if you want, and graphs every hour. Add a bot of your own and you can ask it things.</p></div>
-  <img src="img/commands.png" width="960" height="640" alt="The Discord commands page of the app, with the steps to add a bot" loading="lazy">
+  <img src="img/commands.png" width="1136" height="640" alt="The Discord commands page of the app, with the steps to add a bot" loading="lazy">
  </div>
  <dl id="cmds"></dl>
 </div></section>
@@ -176,10 +183,10 @@ footer{background:var(--leaf);color:#eef7f1;padding:40px max(5vw,18px);font-size
  <ol class="steps">
   <li><h3>Get the app</h3><p>One file, nothing to install. Windows may warn you, because the app is not signed.</p></li>
   <li><h3>Join Bee Swarm</h3><p>Stand on your hive pad, or let the macro claim a free hive for you.</p></li>
-  <li><h3>Press F8</h3><p>It takes over the mouse and keyboard. Keep the game in front.</p></li>
+  <li><h3>Press F8</h3><p>The game moves into the dashboard, and the macro takes over mouse and keyboard.</p></li>
   <li><h3>Press F8 again</h3><p>That stops it. You can also stop it from Discord.</p></li>
  </ol>
- <div id="release"><p><b>One file for Windows 10 and 11, about 77 MB.</b> It is new and tested by few people, so watch the first trips. Tell us on GitHub what goes wrong.</p>
+ <div id="release"><p><b>One file for Windows 10 and 11, about 79 MB, version 6.2.1.</b> It is tested by few people, so watch the first trips. Tell us on GitHub what goes wrong.</p>
   <a class="go" href="https://github.com/vss123332/amber-trail/releases/latest/download/AmberTrail.exe">Download Amber Trail</a><a href="https://github.com/vss123332/amber-trail">Source code</a></div>
 </div></section>
 
@@ -188,7 +195,8 @@ footer{background:var(--leaf);color:#eef7f1;padding:40px max(5vw,18px);font-size
  <div class="limits">
   <div><h3>You need a glider or parachute</h3><p>The route for players who walk everywhere is not finished.</p></div>
   <div><h3>Tested at 2560 × 1440 only</h3><p>Other screen sizes may work, but nobody has checked them yet.</p></div>
-  <div><h3>It can still lose a bag</h3><p>When it gets lost for good, it resets, and the pollen in that bag is gone.</p></div>
+  <div><h3>It can still lose a bag</h3><p>In 24 hours of runs with version 6 it made 129 honey trips and lost 7 bags.</p></div>
+  <div><h3>The booster trip is experimental</h3><p>It did not reach the Red Field Booster in its last live test. The new route has not been walked in the game yet.</p></div>
   <div><h3>Macros can break the rules</h3><p>Roblox or the game may act against automation. You use it at your own risk.</p></div>
  </div>
 </div></section>
@@ -197,15 +205,15 @@ footer{background:var(--leaf);color:#eef7f1;padding:40px max(5vw,18px);font-size
  <h2 style="margin-bottom:28px">Questions</h2>
  <details open><summary>Is it really free?</summary><p>Yes. There is no paid version and no key system. The code is under the GPL-3.0 licence, so it has to stay open.</p></details>
  <details><summary>Does it need my Roblox password?</summary><p>No, and never give it to any macro. You sign in to Roblox yourself, the way you always do.</p></details>
- <details><summary>Can I use my computer while it runs?</summary><p>Not for other things. The game has to stay in front, and the macro stops by itself when you switch windows.</p></details>
- <details><summary>Does it do other fields or quests?</summary><p>Not yet. It knows Pine Tree Forest. More fields, quests and crafting are planned.</p></details>
+ <details><summary>Can I use my computer while it runs?</summary><p>Not for other things. The game has to stay in front, and the macro lets go of the keys when you switch windows. It goes on when you come back.</p></details>
+ <details><summary>Does it do other fields or quests?</summary><p>Yes, since version 6. It works in twelve fields and does quests for four bears. Clover, Bamboo, Mushroom, Stump and Coconut Field are still missing, and so is crafting.</p></details>
  <details><summary>Who can start and stop it through Discord?</summary><p>Only the owner of the bot. Others in the server can ask for numbers and pictures.</p></details>
 </div></section>
 
 <footer><div class="in">
  <p><b>Created and owned by <a href="https://github.com/vss123332">vss123332</a>.</b> Thank you for using it.</p>
  <p><b>Discord server:</b> coming soon.</p>
- <p>Routes, cannon timing and quest lists come from <a href="https://github.com/NatroTeam/NatroMacro">Natro Macro</a>, under GPL-3.0. Thank you.</p>
+ <p>Routes, cannon timing and quest lists come from <a href="https://github.com/NatroTeam/NatroMacro">Natro Macro</a>, and the token icons from <a href="https://github.com/BSS-AI/BSS-AI">BSS-AI</a>, both under GPL-3.0. Thank you.</p>
  <p><a href="https://github.com/vss123332/amber-trail">Source code</a> · <a href="https://github.com/vss123332/amber-trail/issues">Report a problem</a> · <a href="https://github.com/vss123332/amber-trail/blob/main/CONTRIBUTING.md">Help make it better</a></p>
  <p>Not affiliated with Roblox or Onett, the maker of Bee Swarm Simulator.</p>
 </div></footer>
@@ -223,6 +231,11 @@ const CMDS=[['See how it goes',[['/progress','Live view that updates itself for 
  ['Do the maths',[['/calculate','Honey of the last hours, and what that makes in a day'],['/goal 2B','How long until you have that much'],['/honey','Current honey and honey per hour'],['/backpack','How full, and when it is ready']]],
  ['Take control, owner only',[['/start and /stop','From anywhere, while the app is open'],['/finish','Bring this bag home, then stop'],['/returnat 90','When to go home'],['/pattern Snake','For the next start']]]];
 $('cmds').innerHTML=CMDS.map(([h,q])=>`<div><h3>${h}</h3>${q.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</div>`).join('');
+
+/* the tour through the pages */
+const PAGES=[['Fields','fields','Click a field. The bag goes home first, then it moves there.'],['Quests','quests','Read from the quest log of the game. Each quest and each bear has its own switch.'],['Tokens','tokens','The highest kind on your list comes first.'],['AI Vision','vision','Stepping aside for Mondo Chick: red is seen, orange is estimated, green is the safe way.'],['Statistics','stats','Every session, measured from the honey counter on the screen.'],['Slots','slots','Your hotbar items, each with its own timing.'],['Look','look','Seven themes and three slot shapes.']];
+const turn=i=>{const[n,f,t]=PAGES[i];$('page').src=`img/${f}.png`;$('page').alt=`The ${n} page`;$('about').textContent=t;[...$('pages').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))};
+$('pages').innerHTML=PAGES.map(([n])=>`<button>${n}</button>`).join('');[...$('pages').children].forEach((b,i)=>b.addEventListener('click',()=>turn(i)));turn(0);
 
 /* pattern board: tiles from the middle of the field, east and north, the same numbers the app uses */
 const c=$('pad'),x=c.getContext('2d'),K=40,MX=c.width-9*K,MY=c.height-10*K,E=[-5,7.5],N=[-9,9];

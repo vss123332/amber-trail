@@ -10,7 +10,7 @@ body:
     validations: {required: true}
   - type: input
     id: version
-    attributes: {label: Version, placeholder: "5.7.4, shown at the bottom of the Settings page"}
+    attributes: {label: Version, placeholder: "6.2.1, shown at the bottom of the Settings page"}
     validations: {required: true}
   - type: input
     id: screen

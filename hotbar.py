@@ -1,6 +1,7 @@
 """Reads the seven hotbar slots off the Roblox window, so the app can show the real items and check them before pressing."""
 import numpy as np,cv2 as cv
-from PIL import Image,ImageGrab
+from PIL import Image
+import screen
 SIZE=66
 def boxes(width,height):
     # The hotbar has a fixed pixel size and hangs from the bottom centre of the window.
@@ -11,9 +12,8 @@ def is_slot(im):
     return bool(np.ptp(e,axis=1).mean()<14 and 60<e.mean()<215 and e.std(0).mean()<22)
 def read(x,y,width,height):
     """Seven 66x66 pictures from the screen, or None where no slot is visible. x,y is the client corner of the game."""
-    out=[]
-    for a,b,c,d in boxes(width,height):
-        im=np.asarray(ImageGrab.grab((x+a,y+b,x+c,y+d),all_screens=True).convert('RGB'));out.append(im if is_slot(im) else None)
+    out=[];q=boxes(width,height);left,top=q[0][:2];row=screen.grab(x+left,y+top,q[-1][2]-left,SIZE)          # one look for all seven
+    for a,b,c,d in q:im=row[:,a-left:c-left].copy();out.append(im if is_slot(im) else None)
     return out
 _mask=np.zeros((SIZE,SIZE),bool);_mask[9:44,9:57]=True;_mask[:25,40:]=False       # leaves out the key number and the count
 def difference(a,b):

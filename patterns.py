@@ -35,7 +35,7 @@ def from_python(text):
     for n in tree.body:
         if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='pattern' for t in n.targets):
             try:return clean(ast.literal_eval(n.value))
-            except (SyntaxError,TypeError,RecursionError):raise ValueError('The pattern line must be a plain list of points') from None
+            except (SyntaxError,TypeError,RecursionError,OverflowError):raise ValueError('The pattern line must be a plain list of points') from None
     raise ValueError('No "pattern = [...]" line found')
 def route(points,gap=1.):
     """Evenly spaced walking targets as (tiles from east edge, tiles from south edge). Open lines are walked back and forth."""
