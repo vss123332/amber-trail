@@ -1,4 +1,4 @@
-# Amber Trail 6.4.4
+# Amber Trail 6.5.0
 
 Close any older Amber Trail window first. All of them would react to F8.
 
@@ -42,13 +42,14 @@ Each trip: cannon and glider to the field, gather, fly home, make honey, repeat.
 - **Discord**: posts your progress to a channel. In Discord, open the settings of a channel on your own server, then Integrations, Webhooks, New Webhook, Copy Webhook URL. In the app press *Paste link*, then *Send test*. Each trip gets one message that updates every 30 seconds; problems and the end of a run get their own. Every hour, and at the end of a run of 5 minutes or more, comes a report with graphs: honey per second, backpack, tokens and activity. *Include screenshots* adds a picture of the game window to each report; chat and player names can be visible in it. The link is stored unencrypted in `%LOCALAPPDATA%\AmberTrail\run.json`. Anyone who has it can post in that channel, so do not share that file.
 - **Discord, Commands**: slash commands in your own server, for example `/progress` (updates itself for 10 minutes), `/calculate`, `/goal 2B`, `/graph` or `/screenshot`. This needs a bot of your own, because a webhook can only send. On the Discord developer site: New Application, then Bot, Reset Token, Copy. In the app: *Paste token*, then *Add bot*. The token is stored encrypted for your Windows account. Commands work while the app is open on the computer. Everyone in the server can ask for numbers and pictures; only the owner of the bot can use `/start`, `/stop`, `/finish`, `/returnat`, `/pattern`. All commands: `/progress`, `/calculate`, `/honey`, `/backpack`, `/goal`, `/stats`, `/trips`, `/graph`, `/screenshot`, `/console`, `/settings`, `/start`, `/stop`, `/finish`, `/returnat`, `/pattern`, `/help`.
 - **Settings, General**: when to return, one trip or many, sounds, the classic tools, and *Extra stops* (off at first): between trips, with an empty backpack, it walks to the Blueberry Dispenser every 4 hours, the Honey Wreath every 30 minutes, the Gingerbread House every 2 hours and the Candles every 4 hours.
-- **Settings, Performance**: three levels for slow and fast computers, animations, and *Game inside this window*. Switch that off for a small window with the game at its own size.
+- **Settings, Window**: *Game inside this window* is the full-screen dashboard. Switch it off and the game gets a window of its own; *Size of the game* sets how large, and *Automatic* picks the largest that fits. *Bring the game back when it is minimised* restores it during a run, at the right size. Pause with F6 when you need the computer.
+- **Settings, Performance**: three levels for slow and fast computers, and animations.
 - **Settings, Navigation**: walking speed, glider, and your hive.
 - **Look**: seven themes and three slot shapes.
 
 ## When something goes wrong
 
-- **It does not find the field.** Close the quest log and other menus in the game, then start again. If it happens often, switch off *Game inside this window* in Settings, Performance.
+- **It does not find the field.** Close the quest log and other menus in the game, then start again. If it happens often, switch off *Game inside this window* in Settings, Window.
 - **The Start button asks you to close a window.** Another Amber Trail is open. Close it.
 - **The game was disconnected.** With *Reconnect by itself* on, the macro presses Reconnect after a lost connection, 20 idle minutes or a server shutdown, and takes a new hive. It stops when you joined from another device, after a kick, or after 6 disconnects within an hour.
 - **You want to see what went wrong.** The last minute before a problem is kept as small pictures, on the Console page under *Problems* and in `%LOCALAPPDATA%\AmberTrail\problems`. Names of other players can be visible in them, so look before you share.
@@ -60,7 +61,7 @@ Each trip: cannon and glider to the field, gather, fly home, make honey, repeat.
 - Players without a glider: the walking route does not reach the field yet.
 - Reconnecting after a disconnect and moving to another server were tested with recorded pictures and simulations only.
 - It dodges creatures only while gathering, not on the way.
-- It was tested at 2560 × 1440 only. On small screens it keeps the small window.
+- It was played at 2560 × 1440 only. Other sizes and display scales were tested with recorded pictures. The game needs at least 1024 × 576 at 100% display scale, 1280 × 720 at 125% or 1536 × 864 at 150%.
 - F9 also stops, but it is the Roblox developer console key. The app closes the console again.
 - Automation can go against the rules of Roblox or the game. Use it at your own risk.
 

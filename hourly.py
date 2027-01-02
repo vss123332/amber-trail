@@ -5,7 +5,6 @@ from pathlib import Path
 import cv2 as cv,numpy as np
 from PIL import Image,ImageDraw,ImageFont
 import screen
-_u=c.WinDLL('user32');_u.GetClientRect.argtypes=_u.ClientToScreen.argtypes=[w.HWND,c.c_void_p]
 BOX=(-245,18,-15,66)          # the honey counter, in pixels from the middle of the game's top edge
 _file=Path(__file__).resolve().parent/'digits.npz'
 _shapes=np.load(_file)['shapes'] if _file.exists() else None
@@ -35,9 +34,10 @@ def honey(im):
     return int(text.replace(',','')) if re.fullmatch(r'\d{1,3}(,\d{3})*',text) else None
 def read(h):
     """The honey total shown in the game window h right now, or None."""
-    r,p=w.RECT(),w.POINT()
-    if not _u.GetClientRect(h,c.byref(r)) or not _u.ClientToScreen(h,c.byref(p)) or r.right<600:return None
-    x=p.x+r.right//2;return honey(screen.grab(x+BOX[0],p.y+BOX[1],BOX[2]-BOX[0],BOX[3]-BOX[1]))
+    q=screen.client(h)
+    if not q or q[2]<600:return None
+    x,y,a,_b,z=q;w,h=BOX[2]-BOX[0],BOX[3]-BOX[1];im=screen.grab(x+round((a//2+BOX[0])*z),y+round(BOX[1]*z),round(w*z),round(h*z));v=honey(im)
+    return v if z==1 or v==honey(cv.resize(im,(w,h),interpolation=cv.INTER_AREA)) else None          # larger digits are read in two sizes: a wrong number would spoil the statistics
 def short(v):
     for size,name in ((1e15,'Qd'),(1e12,'T'),(1e9,'B'),(1e6,'M'),(1e3,'K')):
         if abs(v)>=size:v/=size;return f'{v:.{3 if abs(v)<10 else 2 if abs(v)<100 else 1}f}'.rstrip('0').rstrip('.')+name

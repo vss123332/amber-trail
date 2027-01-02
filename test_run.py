@@ -21,7 +21,7 @@ class Fake(p.Pine):
             s.check();s.level=min(1,s.level+.01);s.raw=BIG;s.tokens+=1;time.sleep(.02)
             if s.crash:raise ZeroDivisionError('on purpose')
 p.Pine=Fake
-r=tk.Tk();w=ui.Window(r,a);w.others=lambda:[];w.client=lambda h:(0,0,1280,720);w.cfg['overlay']=w.cfg['markers']=False
+r=tk.Tk();w=ui.Window(r,a);w.others=lambda:[];w.client=lambda h:(0,0,1280,720);w.dock.adapt=lambda h,size='auto':(0,0,1280,720);w.cfg['overlay']=w.cfg['markers']=False
 def turn(until,most=6):
     end=time.monotonic()+most
     while not until():

@@ -2,7 +2,7 @@
 import math,time
 from contextlib import contextmanager
 from PIL import Image,ImageDraw,ImageTk
-import beesmas,booster,console,dock,hourly,states
+import beesmas,booster,console,dock,hourly,screen,states
 class Panel:
     """A canvas besides the page, with its own picture and its own things to click."""
     def __init__(s,v):s.v=v;s.size=None;s.paper=None;s.areas=[]
@@ -14,8 +14,8 @@ class Board:
     def screen(s):return s.r.winfo_screenwidth(),s.r.winfo_screenheight()
     def enter(s):
         """Fill the screen and keep a place free for the game. False when the screen is too small for a game the macro can read."""
-        size=s.screen();q=dock.layout(*size,s.cfg['big'],s.cfg['view'])
-        if q[0][2]<dock.LEAST:s.message='This screen is too small to show the game inside the dashboard.';return False
+        size=s.screen();z=screen.scale(s.frame());q=dock.layout(*size,s.cfg['big'],s.cfg['view'],z)
+        if q[0][2]<dock.LEAST*z:s.message='This screen is too small for the dashboard, so the game keeps a window of its own. Everything else works the same.';return False
         s.spread=q;game,page,low,over=q
         if not s.docked:s.docked=True;s.nav.pack_forget();s.v.pack_forget();s.r.resizable(True,True);s.r.attributes('-fullscreen',True)
         s.nav.config(height=size[1]);s.nav.place(x=0,y=0);a=size[0]-dock.NAV if over else page[0]-dock.NAV;y=game[1]+game[3]+8;s.deck.v.config(width=a,height=y);s.deck.v.place(x=dock.NAV,y=0);s.deck.size=(a,dock.HEAD-4);s.foot.v.config(width=a,height=size[1]-y);s.foot.v.place(x=dock.NAV,y=y);s.foot.size=(a,size[1]-y);s.navsig=None;s.look_=None

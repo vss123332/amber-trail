@@ -9,7 +9,10 @@ import numpy as np
 import screen
 u=c.windll.user32
 k=c.windll.kernel32
-u.SetProcessDPIAware()
+try:
+    u.SetProcessDpiAwarenessContext.argtypes=[c.c_void_p]
+    if not u.SetProcessDpiAwarenessContext(-4):u.SetProcessDPIAware()          # real pixels on every screen, also when two screens have different scales
+except AttributeError:u.SetProcessDPIAware()
 u.GetForegroundWindow.restype=w.HWND
 k.OpenProcess.restype=w.HANDLE
 cv.setNumThreads(2)
@@ -277,10 +280,9 @@ def pick(candidates,profile):
         ranked.append((cost,*hit[1:]))
     return min(ranked,default=None)
 def hud(h):
-    r=w.RECT();pt=w.POINT()
-    if not u.GetClientRect(h,c.byref(r)) or not u.ClientToScreen(h,c.byref(pt)):raise Finished('Roblox unavailable')
-    x=pt.x+r.right//2
-    return screen.grab(x-220,pt.y,613,205)
+    q=screen.client(h)
+    if not q:raise Finished('Roblox unavailable')
+    return screen.grab(q[0]+round((q[2]//2-220)*q[4]),q[1],613,205,q[4])
 def barready(strip):
     # Check for both pale side borders surrounding the dark/colored gauge.
     for y in range(4,80):
@@ -293,6 +295,7 @@ def barready(strip):
         line=a[:,31:251,:].astype('int16')
         if np.abs(line[:4]-border.mean((0,1))).mean()>25 and np.abs(line[-4:]-border.mean((0,1))).mean()>25:return y
     return None
+screen.bar=lambda strip:abs((barready(strip[:124,248:]) or 99)-25)<4          # only at its own height is it the bar at the right zoom
 def low(strip):
     y=barready(strip)
     if y is None:return False

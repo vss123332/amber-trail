@@ -78,11 +78,11 @@ class Eye(threading.Thread):
         if j is not None and j.raw is not None and j.state.key!='paused':return j.raw,'the macro\'s own picture'
         m=s.app.available_players()
         if len(m)!=1:return None,'Bee Swarm is not open' if not m else 'Several Roblox windows are open'
-        u=s.app.u;r,p=w.RECT(),w.POINT()
+        u=s.app.u
         if u.IsIconic(m[0]):return None,'The game is minimised'
-        u.GetClientRect(m[0],c.byref(r));u.ClientToScreen(m[0],c.byref(p))
-        if r.right<600:return None,'The game window is too small'
-        return screen.grab(p.x,p.y,r.right,r.bottom),'its own look at the screen'
+        q=screen.client(m[0])
+        if not q or q[2]<600:return None,'The game window is too small'
+        return screen.grab(*q),'its own look at the screen'
     def look(s):
         t=time.perf_counter();raw,source=s.grab()
         if raw is None:s.memory.clear();return View(note=source)

@@ -25,6 +25,7 @@ It gathers in the field you pick, does your quests, makes honey and starts again
 - **Knows 32 kinds of tokens by name**, and shows the name over the game. Sort them your way or let it decide. It counts a pickup as proven only when the game shows the buff.
 - **Comes back after a disconnect** and takes a new hive. Never when you joined from another device.
 - **Dodges creatures** such as Mondo Chick while it gathers.
+- **Fits your screen.** It measures how large Roblox draws its buttons, picks the right window size, and brings the game back when it was minimised.
 - **Puts the game inside its dashboard**, next to the backpack, the console and the map.
 - **Lets go when you switch windows.** It sends keys only while the game is in front, and goes on when you come back.
 - **Presses hotbar slots** on arrival, every so often, or at the hive, after checking the item's picture.
@@ -48,7 +49,7 @@ It looks at the screen and uses keyboard and mouse. It never reads or changes th
 ## Before you use it
 
 - You need a **glider or parachute**. The walking route is not finished.
-- It has only been tested on **one laptop at 2560 × 1440**. Reports from other screens are very welcome.
+- It has only been **played at 2560 × 1440**. Other screens and display scales (1080p, 125%, 150%) were tested with recorded pictures. The game needs at least 1024 × 576 at 100%, 1280 × 720 at 125% or 1536 × 864 at 150%. Reports are very welcome.
 - It **can still lose a bag** of pollen. In an 8 hour run of version 6.4.3 it made 66 honey trips and lost 2 bags.
 - **The trip to the Red Field Booster is experimental.** It failed in its last live test. The route has been changed since, but not yet walked in the game.
 - Macros can go against the rules of Roblox or the game. **Use it at your own risk.**
@@ -73,7 +74,7 @@ This is a community project. You don't have to write code to help:
 
 - **Try it on your screen** and open an issue with what happened.
 - **Fix something or add something**, then open a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) shows how the code is laid out and how to test.
-- Good places to start: other screen sizes, the walking route, maps for Clover, Bamboo and Mushroom Field, and the way to the Blender.
+- Good places to start: real runs on other screen sizes, the walking route, maps for Clover, Bamboo and Mushroom Field, and the way to the Blender.
 
 ## Owner
 

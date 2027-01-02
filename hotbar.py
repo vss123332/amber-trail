@@ -10,9 +10,9 @@ def is_slot(im):
     """True when the picture has the light grey rounded frame of a hotbar slot."""
     e=np.concatenate([im[2:5,20:46].reshape(-1,3),im[-5:-2,20:46].reshape(-1,3),im[20:46,2:5].reshape(-1,3),im[20:46,-5:-2].reshape(-1,3)]).astype(int)
     return bool(np.ptp(e,axis=1).mean()<14 and 60<e.mean()<215 and e.std(0).mean()<22)
-def read(x,y,width,height):
-    """Seven 66x66 pictures from the screen, or None where no slot is visible. x,y is the client corner of the game."""
-    out=[];q=boxes(width,height);left,top=q[0][:2];row=screen.grab(x+left,y+top,q[-1][2]-left,SIZE)          # one look for all seven
+def read(x,y,width,height,z=1.):
+    """Seven 66x66 pictures from the screen, or None where no slot is visible. x,y is the client corner of the game, z its zoom."""
+    out=[];q=boxes(width,height);left,top=q[0][:2];row=screen.grab(x+round(left*z),y+round(top*z),q[-1][2]-left,SIZE,z)          # one look for all seven
     for a,b,c,d in q:im=row[:,a-left:c-left].copy();out.append(im if is_slot(im) else None)
     return out
 _mask=np.zeros((SIZE,SIZE),bool);_mask[9:44,9:57]=True;_mask[:25,40:]=False       # leaves out the key number and the count

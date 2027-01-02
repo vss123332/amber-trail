@@ -73,12 +73,19 @@ try:
     mine=w.frame();keys.clear();w.touched=time.monotonic();front[0]=mine;turn(lambda:j.state.key=='paused');assert not j.held;t=j.tokens;time.sleep(.4);r.update();assert j.tokens==t and front[0]==mine;turn(lambda:j.state.key=='gather',8);assert front[0]==GAME and j.tokens>=t and all(f==GAME for f,_k,u in keys if u==0),keys
     # another program: it is left in front for as long as it takes
     front[0]=777;turn(lambda:j.state.key=='paused');time.sleep(2);r.update();assert front[0]==777 and 'another window' in w.message;front[0]=GAME;turn(lambda:j.state.key=='gather')
+    # minimised during the run: nothing is pressed, and it comes back into its place by itself. Not when that is switched off
+    keys.clear();real.ShowWindow(GAME,6);front[0]=777;turn(lambda:j.state.key=='paused',8,'minimised');assert not j.held;turn(lambda:j.state.key=='gather' and not real.IsIconic(GAME),15,'back');assert d0.client(GAME)==w.spread[0]==w.holed and front[0]==GAME and w.running()
+    w.cfg['back']=False;real.ShowWindow(GAME,6);front[0]=777;turn(lambda:j.state.key=='paused',8);time.sleep(2.5);r.update();assert real.IsIconic(GAME) and w.running();real.ShowWindow(GAME,9);front[0]=GAME;turn(lambda:j.state.key=='gather',12);w.cfg['back']=True
     for q in ('Boosters','Navigation'):w.go(q);w.draw();r.update();shot(q.lower())
     # a booster trip that is going on, as the page for navigation shows it
     import booster
     q=j.trip=booster.Booster(j);q.step,q.at,q.done,q.spot,q.sure,q.back=('pad4','pad3',['hive','pad25','pad3'],(-1.5,8.),.97,1);q.seen={'8':(-3.1,2.,.97),'4':(1.,-5.,.99)};q.blocked=['Pad 8, teal: blocked 4.2 tiles back'];q.recs=['Pad 8 did not come into view'];j.state.enter('stop','the booster is due');w.go('Navigation');w.draw();assert w.goal()[:2]==('Red Field Booster','Navigating') and w.confidence()==.97;shot('trip');j.trip=None;j.state.enter('travel');j.state.enter('verify');j.state.enter('gather')
     w.go('Boosters');w.draw();press('boost always');assert 'redboost' in j.events;press('boost off');assert j.off==('redboost',) and 'redboost' not in j.events;press('boost quest');assert not j.off
     w.halt();turn(lambda:not w.running());turn(lambda:w.game is None,10);assert not real.GetWindowLongW(w.frame(),-20)&0x8000000 and w.docked
+    # the same without the dashboard: a window of its own, out of the taskbar at the chosen size, and another size in the middle of the run
+    w.undock();assert not w.docked;w.cfg['window']='1280 x 720';real.ShowWindow(GAME,6);front[0]=777;w.start();turn(lambda:w.running() and w.job.state.key=='gather',20,'start in its own window');j=w.job;assert d0.client(GAME)[2:]==(1280,720),d0.client(GAME)
+    real.ShowWindow(GAME,6);front[0]=777;turn(lambda:j.state.key=='paused',8);turn(lambda:j.state.key=='gather' and not real.IsIconic(GAME),15,'back in its own window');assert d0.client(GAME)[2:]==(1280,720) and w.running()
+    w.set_size('1600 x 900');turn(lambda:d0.client(GAME)[2:]==(1600,900) and j.state.key=='gather',15,'another size');turn(lambda:j.sizes[-1][2:]==(1600,900));w.go('Settings');w.tab_set='Window';w.draw();r.update();shot('window');w.halt();turn(lambda:not w.running());turn(lambda:w.game is None,10)
     w.close();assert d0.fullscreen(GAME),'full screen again, as it was'
     print('the game fits into the dashboard and is put back')
 finally:game.kill()

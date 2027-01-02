@@ -186,7 +186,7 @@ footer{background:var(--leaf);color:#eef7f1;padding:40px max(5vw,18px);font-size
   <li><h3>Press F8</h3><p>The game moves into the dashboard, and the macro takes over mouse and keyboard.</p></li>
   <li><h3>Press F8 again</h3><p>That stops it. You can also stop it from Discord.</p></li>
  </ol>
- <div id="release"><p><b>One file for Windows 10 and 11, about 80 MB, version 6.4.4.</b> It is tested by few people, so watch the first trips. Tell us on GitHub what goes wrong.</p>
+ <div id="release"><p><b>One file for Windows 10 and 11, about 80 MB, version 6.5.0.</b> It is tested by few people, so watch the first trips. Tell us on GitHub what goes wrong.</p>
   <a class="go" href="https://github.com/vss123332/amber-trail/releases/latest/download/AmberTrail.exe">Download Amber Trail</a><a href="https://github.com/vss123332/amber-trail">Source code</a></div>
 </div></section>
 
@@ -194,7 +194,7 @@ footer{background:var(--leaf);color:#eef7f1;padding:40px max(5vw,18px);font-size
  <h2>Know this before you use it</h2>
  <div class="limits">
   <div><h3>You need a glider or parachute</h3><p>The route for players who walk everywhere is not finished.</p></div>
-  <div><h3>Tested at 2560 × 1440 only</h3><p>Other screen sizes may work, but nobody has checked them yet.</p></div>
+  <div><h3>Played at 2560 × 1440 only</h3><p>Since 6.5.0 it adapts to other screens and display scales. That was tested with recorded pictures, so please tell us how it does on yours.</p></div>
   <div><h3>It can still lose a bag</h3><p>In an 8 hour run of version 6.4.3 it made 66 honey trips and lost 2 bags.</p></div>
   <div><h3>The booster trip is experimental</h3><p>It did not reach the Red Field Booster in its last live test. The new route has not been walked in the game yet.</p></div>
   <div><h3>Macros can break the rules</h3><p>Roblox or the game may act against automation. You use it at your own risk.</p></div>
@@ -233,7 +233,7 @@ const CMDS=[['See how it goes',[['/progress','Live view that updates itself for 
 $('cmds').innerHTML=CMDS.map(([h,q])=>`<div><h3>${h}</h3>${q.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</div>`).join('');
 
 /* the tour through the pages */
-const PAGES=[['Fields','fields','Click a field. The bag goes home first, then it moves there.'],['Quests','quests','Read from the quest log of the game. Each quest and each bear has its own switch.'],['Tokens','tokens','The highest kind on your list comes first.'],['Collected','collected','Proven means that the game showed the buff. The rest only counts as possible.'],['Token book','book','Every kind it knows, and how often the name was right in a test.'],['AI Vision','vision','Stepping aside for Mondo Chick: red is seen, orange is estimated, green is the safe way.'],['Statistics','stats','Every session, measured from the honey counter on the screen.'],['Slots','slots','Your hotbar items, each with its own timing.'],['Look','look','Seven themes and three slot shapes.']];
+const PAGES=[['Fields','fields','Click a field. The bag goes home first, then it moves there.'],['Quests','quests','Read from the quest log of the game. Each quest and each bear has its own switch.'],['Tokens','tokens','The highest kind on your list comes first.'],['Collected','collected','Proven means that the game showed the buff. The rest only counts as possible.'],['Token book','book','Every kind it knows, and how often the name was right in a test.'],['AI Vision','vision','Stepping aside for Mondo Chick: red is seen, orange is estimated, green is the safe way.'],['Window','window','Pick a size for the game. When it was minimised it comes back by itself.'],['Statistics','stats','Every session, measured from the honey counter on the screen.'],['Slots','slots','Your hotbar items, each with its own timing.'],['Look','look','Seven themes and three slot shapes.']];
 const turn=i=>{const[n,f,t]=PAGES[i];$('page').src=`img/${f}.png`;$('page').alt=`The ${n} page`;$('about').textContent=t;[...$('pages').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))};
 $('pages').innerHTML=PAGES.map(([n])=>`<button>${n}</button>`).join('');[...$('pages').children].forEach((b,i)=>b.addEventListener('click',()=>turn(i)));turn(0);
 

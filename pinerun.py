@@ -30,6 +30,7 @@ class Fell(Lost):
     """The character died and stands at the hive."""
 class Offline(Exception):
     """Roblox shows its Disconnected box, or the game loads another server. Not a Lost: nothing in the game can help, so it goes straight to run()."""
+LEAST=1000          # how wide the game has to be, in its own pixels
 AWAY=900          # seconds a field is left alone after a death there: the Mondo Chick on Mountain Top stays for up to 15 minutes
 # fields reached over the snow from Pine Tree Forest: {name: (the field before it, None for the forest, where to leave that one, which way, how many tiles, and the same for the way back)}
 STEPS={'pumpkin':(None,(1.,13.),'D',14,(26.,7.),'A',14),'cactus':('pumpkin',(16.,2.),'S',7,(18.,15.5),'W',7)}
@@ -247,7 +248,7 @@ class Pine:
     """One session. check() must raise to stop; say(text) reports; the window handle must stay in front."""
     def __init__(s,h,check,say,speed=25,percent=95,slots=(),glider=True,pattern=None,reach=None,log=lambda t:None):
         """reach: how far tokens may pull the character off the pattern, in tiles. None collects everywhere in the zone, 0 ignores tokens."""
-        s.h,s.say,s.log=h,say,log          # say: one line per stage, log: every check and move
+        s.z=1.;s.h,s.say,s.log=h,say,log          # say: one line per stage, log: every check and move
         s.state=states.Machine(log,lambda:time.monotonic());s.ask=check;s.air=0.;s.care=dict(beat=0.,threads=None);s.own=None;s.known=None;s.read=0.;s.faults=collections.deque(maxlen=60);s.trouble=lambda text:None
         s.speed,s.percent=speed,percent/100
         # slots: dicts with key '1'-'7', when 'arrive', 'field' or 'hive', every (seconds) and picture (66x66 RGB)
@@ -266,17 +267,19 @@ class Pine:
     # pause
     def paused(s):return time.paused() if hasattr(time,'paused') else 0.
     def grounded(s):return time.monotonic()>s.air          # not in the middle of a flight or a jump
-    def photo(s):return cut(display.grab(*s.area()))
+    def photo(s):return cut(display.grab(*s.area(),s.z))
     def rest(s,stopped,wake,why='F6 goes on'):
         """Stand still until the pause ends. Whoever moved the character or the camera meanwhile makes the macro look where it is."""
         held=set(s.held);s.release();began=time.held=_time.monotonic()
         with s.state.during('paused',why):
-            s.log('Paused');_time.sleep(.3);before=outlook(s.photo())          # not before the character has come to rest
+            s.log('Paused');_time.sleep(.3)          # not before the character has come to rest
+            try:before=outlook(s.photo())
+            except (Lost,OSError):before=None          # minimised: nothing to compare with later
             while not stopped() and (s.state.hold.is_set() or not wake()):_time.sleep(.05)          # wake: is the game in front again?
             if not stopped():_time.sleep(.4)
             time.held=None;time.lost+=_time.monotonic()-began
         if stopped():return
-        (dx,dy),match=cv.phaseCorrelate(before,outlook(s.photo()));moved=match<.08 or math.hypot(dx,dy)/S>1.;s.log('Going on'+(', the place has changed' if moved else ''));s.view=None;s.hand=None
+        (dx,dy),match=cv.phaseCorrelate(before,outlook(s.photo())) if before is not None else ((0.,0.),1.);moved=match<.08 or math.hypot(dx,dy)/S>1.;s.log('Going on'+(', the place has changed' if moved else ''));s.view=None;s.hand=None
         if moved:
             s.turned=True
             if s.stage!='field':raise Lost('Moved during the pause')
@@ -315,7 +318,7 @@ class Pine:
         if not first and now-s.touched<(1. if game else 3.):return          # still in use by hand
         x,y,a,b=s.area()
         for fx,fy in ((.5,.62),(.3,.62),(.7,.62),(.4,.35),(.2,.5)):          # the first spot no other window covers
-            p=w.POINT(x+int(a*fx),y+int(b*fy))
+            p=w.POINT(x+int(a*fx*s.z),y+int(b*fy*s.z))
             if u.GetAncestor(_at(p),2)==s.h:break
         else:return
         if not first:s.log('Mouse is free again, back to hitting flowers')
@@ -337,12 +340,15 @@ class Pine:
         while (left:=end-time.monotonic())>0:s.check();time.sleep(min(.05,left))
     # sight
     def area(s):
-        r=w.RECT();pt=w.POINT()
-        if not u.GetClientRect(s.h,c.byref(r)) or not u.ClientToScreen(s.h,c.byref(pt)) or r.right<1000:raise Lost('Roblox window too small')
-        if r.right/max(1,r.bottom)<1.6:raise Lost('The Roblox window is too narrow for its height. Make it full screen, or at least as wide as 16 to 10')
-        return pt.x,pt.y,r.right,r.bottom
+        """Where the inside of the game is on the screen, and its size in the game's own pixels. s.z of them make one screen pixel."""
+        q=display.client(s.h);end=time.monotonic()+3
+        while (not q or q[2]<LEAST) and s.state.key!='paused' and time.monotonic()<end:          # minimised since the last look, or just coming back: stand still until it is there
+            s.check();_time.sleep(.05);q=display.client(s.h)
+        if not q or q[2]<LEAST:raise Lost('The Roblox window is too small. Make it larger, or set the display scale of Windows to 100%')
+        if q[2]/max(1,q[3])<1.59:raise Lost('The Roblox window is too narrow for its height. Make it full screen, or at least as wide as 16 to 10')
+        s.z=q[4];return q[:4]
     def shot(s):
-        s.check();im=display.grab(*s.area());s.check();s.raw=im
+        s.check();im=display.grab(*s.area(),s.z);s.check();s.raw=im
         if cut_off(im):raise Offline if s.rejoins else app().Finished('Stopped because the game was disconnected. Press Reconnect in Roblox, then start again')
         if loading(im):raise Offline          # moved to another server without a box, as after an update of the game
         window(im.shape[1],im.shape[0]);s.flight.see(s,im)
@@ -405,7 +411,7 @@ class Pine:
         """Press the hotbar slots that are due. A slot is only pressed while it still shows the item it was set up with."""
         now=time.monotonic();due=[q for q in s.slots if q['when']==when and now>=q['next']]
         if not due:return
-        s.check();x,y,a,b=s.area();seen=hotbar.read(x,y,a,b)
+        s.check();x,y,a,b=s.area();seen=hotbar.read(x,y,a,b,s.z)
         for q in due:
             im=seen[int(q['key'])-1]
             if not hotbar.ready(im):s.log(f"Slot {q['key']}: empty or cooling down");q.update(next=now+5,note='empty or cooling down');continue
@@ -594,7 +600,7 @@ class Pine:
     # quests
     def click(s,x,y,wheel=0,press=True):
         """A click, or turns of the wheel, at a spot of the game window in pixels."""
-        s.check();X,Y,_a,_b=s.area();p=w.POINT(int(X+x),int(Y+y))
+        s.check();X,Y,_a,_b=s.area();p=w.POINT(int(X+x*s.z),int(Y+y*s.z))
         if u.GetAncestor(_at(p),2)!=s.h:s.log('Another window covers this spot, not clicking');time.sleep(.35);return
         u.SetCursorPos(p.x,p.y);time.sleep(.08);u.mouse_event(1,1,1,0,0);time.sleep(.08)
         for _ in range(abs(wheel)):u.mouse_event(0x800,0,0,(120 if wheel>0 else -120)&0xffffffff,0);time.sleep(.03)
@@ -1232,7 +1238,7 @@ class Pine:
         for n,pause in enumerate(rejoin.PAUSES,1):
             s.say(f'The game was disconnected. Reconnecting in {pause} seconds (try {n} of {len(rejoin.PAUSES)})')
             try:
-                s.wait(pause);im=display.grab(*s.area())
+                s.wait(pause);im=display.grab(*s.area(),s.z)
                 if cut_off(im):
                     if not s.rejoins:raise stop('press Reconnect in Roblox, then start again')
                     try:code,at,words=rejoin.read(im,quests.recognise)
@@ -1250,7 +1256,7 @@ class Pine:
         end=time.monotonic()+most;seen=0
         while time.monotonic()<end:
             s.wait(1)
-            if cut_off(display.grab(*s.area())):
+            if cut_off(display.grab(*s.area(),s.z)):
                 if time.monotonic()>end-most+8:return False          # the old box takes a moment to go away
                 seen=0;continue
             seen=seen+1 if s.gauge() is not None else 0

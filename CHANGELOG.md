@@ -9,10 +9,19 @@ What changed, and which problems it solved. Problems are described the way playe
 - **Some tokens are not tokens.** Pollen numbers and bees still get mistaken for one now and then, and the macro walks there for nothing.
 - **Impale, Summon Frog, Inflate Balloon and White Boost** were learned mostly from drawn icons, so their names are less reliable.
 - **Some fields are harder to recognise**: Strawberry and Rose often need several looks. Clover, Bamboo, Mushroom, Stump and Coconut cannot be farmed yet.
-- **Not tested on other screen sizes** than 2560 × 1440.
+- **Other screens** are tested with recorded pictures at 13 sizes and display scales, and played only at 2560 × 1440.
 - **No glider:** the walking route does not reach the field.
 - **Royal Jelly Dispenser, Stockings, Feast, Snow Machine, Samovar, Lid Art and Gummy Beacon:** routes from Natro Macro are in the code, but do not arrive yet.
 - **The way to the Blender** is not known yet, so there is no crafting.
+
+## 6.5.0
+
+- **"It does not work on my screen."** Roblox draws its bars and buttons larger when Windows uses a display scale of 125% or 150%, as most laptops do. The macro looked for them at the size they have at 100%. Now it asks Windows, checks the answer with the pollen bar, and reads and clicks at the right size.
+- **Every screen shape.** On a screen that is too small for the dashboard, the game gets a window of its own. On 4:3 and 5:4 screens it becomes a 16:9 window.
+- **Settings, Window**: choose the size of the game, or *Automatic*.
+- **"Roblox was minimised and the run ended."** The game now comes back by itself at the right size. You can switch that off.
+
+This was tested with recorded pictures and a stand-in window, not in the game at those sizes yet.
 
 ## 6.4.4
 

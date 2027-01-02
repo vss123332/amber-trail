@@ -3,10 +3,10 @@ import ctypes as c,json,math,os,queue,re,threading,time,tkinter as tk,shutil,tra
 from functools import lru_cache
 import numpy as np
 from PIL import Image,ImageDraw,ImageTk
-import beesmas,board,bot,comb,console,dock,fields,flight,history,hotbar,hourly,patterns,quests,report,skin,sound,states,tokenbook,vision
+import beesmas,board,bot,comb,console,dock,fields,flight,history,hotbar,hourly,patterns,quests,report,screen,skin,sound,states,tokenbook,vision
 from report import clock
 from tkinter import filedialog,simpledialog
-VERSION='6.4.4'
+VERSION='6.5.0'
 W,H=960,640
 THEMES={
  'Honey':dict(bg='#100e0a',panel='#1a1610',line='#3b301b',text='#f7edd8',dim='#ab9a78',accent='#f5b21c',on='#241700',second='#62c8cf'),
@@ -66,7 +66,7 @@ NAV=39          # the height of a line in the bar with the pages
 class Window(board.Board):
     H=H
     def __init__(s,root,app):
-        s.r,s.a=root,app;s.tokens=Image.open(app.resources/'tokenpics.png').convert('RGBA');s.file=app.home/'run.json';s.cfg=dict(percent=95,speed=18.,repeat=True,theme='Honey',shape='Rounded',mode='Balanced',animate=True,volume=30,boxes=True,glider=True,pattern='Middle loop',reach='free',dodge=True,ranked=True,rejoin=True,flight=True,dock=True,big=False,view=1.,boost='quest',discord=False,hook='',bot='',shots=True,overlay=True,markers=True,beesmas=False,quests=False,skip=[],givers=['polar','brown','black','spirit'],order=list(KINDS),unwanted=[],hive=None,field='pinetree',slots=[dict(when='off',every=60) for _ in range(7)])
+        s.r,s.a=root,app;s.tokens=Image.open(app.resources/'tokenpics.png').convert('RGBA');s.file=app.home/'run.json';s.cfg=dict(percent=95,speed=18.,repeat=True,theme='Honey',shape='Rounded',mode='Balanced',animate=True,volume=30,boxes=True,glider=True,pattern='Middle loop',reach='free',dodge=True,ranked=True,rejoin=True,back=True,window='auto',flight=True,dock=True,big=False,view=1.,boost='quest',discord=False,hook='',bot='',shots=True,overlay=True,markers=True,beesmas=False,quests=False,skip=[],givers=['polar','brown','black','spirit'],order=list(KINDS),unwanted=[],hive=None,field='pinetree',slots=[dict(when='off',every=60) for _ in range(7)])
         s.load();s.page='Run';s.pick=0;s.job=None;s.thread=None;s.stop=threading.Event();s.started=0;s.ended=0;s.pending=None;s.classic=None;s.rep=None;s.note='';s.log=console.Log();s.over=s.marks=s.game=None;s.back=0;s.shown=s.wanted=False
         s.events=queue.Queue();s.message='Some settings were damaged and are back to normal. Please check the Settings and Discord pages.' if s.damaged else 'Ready. Stand on your hive pad and press Start.';s.hot=None;s.keys={};s.ink=[];s.drawing=False;s.first=0;s.book={};s.areas=[];s.sig=None;s.focus=None
         s.cards=[s.card(i) for i in range(7)];s.side='Reports';s.tab='Order';s.leaf=None;s.faces=Image.open(app.resources/'tokenfaces.png').convert('RGB');s.todo=queue.Queue();s.bot=None;s.connect();s.logged=s.read_quests();s.top=0;s.reading=False
@@ -107,7 +107,8 @@ class Window(board.Board):
         among=lambda names:lambda v:v if v in names else None;whole=lambda lo,hi:lambda v:min(hi,max(lo,int(v)))
         take('percent',whole(5,100));take('speed',lambda v:min(60.,max(10.,float(v))));take('theme',among(list(THEMES)));take('shape',among(SHAPES));take('reach',among([k for k,_ in REACH]));take('mode',among(list(vision.MODES)));take('volume',whole(0,100))
         if 'mode' not in d:f['theme']='Honey'          # first start with the new look; the old themes are still there to pick
-        for k in ('repeat','glider','shots','overlay','markers','beesmas','quests','animate','boxes','dodge','dock','big','rejoin','flight'):take(k,bool)
+        for k in ('repeat','glider','shots','overlay','markers','beesmas','quests','animate','boxes','dodge','dock','big','rejoin','flight','back'):take(k,bool)
+        take('window',among(['auto','keep',*dock.SIZES]))
         take('view',lambda v:min(1.,max(.5,float(v))));take('boost',among([k for k,_ in board.BOOSTS]))
         take('hook',lambda v:report.parse(report.BASE+str(v)) or '');take('discord',lambda v:bool(v) and bool(f['hook']));take('bot',lambda v:str(v or ''))
         take('skip',lambda v:[str(q)[:80] for q in v][:60]);take('givers',lambda v:[k for k,_ in GIVERS if k in v]);take('unwanted',lambda v:[k for k in dict.fromkeys((*KINDS,*tokenbook.NAMES)) if k in v]);take('hive',lambda v:v if isinstance(v,int) and v in range(6) else None)
@@ -269,19 +270,26 @@ class Window(board.Board):
         s.text(212,568,'Before every press the macro checks that this picture is still in the slot.',10,t['dim'])
     def page_settings(s):
         t,f=s.t,s.cfg;s.text(28,82,'Settings',20,None,True)
-        for i,k in enumerate(('General','Performance','Navigation','Recovery')):s.button('set '+k,W-28-(4-i)*130+8,84,122,36,k,lambda k=k:setattr(s,'tab_set',k),'on' if s.tab_set==k else 'plain',10)
+        for i,k in enumerate(('General','Window','Performance','Navigation','Recovery')):s.button('set '+k,W-28-(5-i)*130+8,84,122,36,k,lambda k=k:setattr(s,'tab_set',k),'on' if s.tab_set==k else 'plain',10)
         if s.tab_set=='General':
             y=s.row(0,'Return home at','How full the backpack gets before going back to the hive.');s.stepper('percent',W-52-190,y+21,f"{f['percent']}%",lambda:s.step('percent',-5,5,100),lambda:s.step('percent',5,5,100))
             s.switch('repeat',s.row(1,'Keep going','Repeats trips until you press F8. Off: one trip only. Applies at the next start.'))
             y=s.row(2,'Extra stops',', '.join(beesmas.STOPS[k][0] for k in beesmas.READY)+', whenever they are ready.');s.switch('beesmas',y)
             y=s.row(3,'Sounds','Soft sounds for clicks, a confirmed field, a full backpack and finished honey.');s.stepper('volume',W-52-190,y+21,f"{f['volume']}%" if f['volume'] else 'Off',lambda:s.loud(-10),lambda:s.loud(10))
             y=s.row(4,'Classic tools','Route editor, custom samples and the older walking modes.');s.button('classic',W-52-148,y+19,148,42,'Open',s.open_classic)
+        elif s.tab_set=='Window':
+            s.switch('dock',s.row(0,'Game inside this window','Full-screen dashboard with the game in it. Off: the game has a window of its own.'))
+            s.switch('back',s.row(1,'Bring the game back when it is minimised','During a run it returns by itself, at the right size. Pause with F6 when you need the computer.'))
+            y=s.row(2,'Size of the game','For a window of its own. Automatic picks the largest that fits this screen.');s.shape(28,y+80,W-56,64,t['panel'],t['line'],r=20);a,b=s.screen()
+            for i,(k,n) in enumerate((('auto','Automatic'),('keep','Leave it'),*((k,k) for k in dock.SIZES))):s.button('size '+k,44+i*126,y+92,118,40,n,lambda k=k:s.set_size(k),'on' if f['window']==k else 'plain',10)
+            z=screen.scale(s.frame());s.text(28,y+162,f'This screen: {a} x {b}, display scale {z*100:.0f}%.'+(f' The game gets {s.spread[0][2]} x {s.spread[0][3]} inside the dashboard.' if s.docked else ''),11)
+            s.text(28,y+186,'The game needs 1024 x 576 at 100% display scale, 1280 x 720 at 125%, 1536 x 864 at 150%. A size that does not fit becomes the largest one that does.',10,t['dim'],width=W-56)
+            if s.note:s.text(28,y+226,s.note,11,t['accent'],width=W-56)
         elif s.tab_set=='Performance':
             s.shape(28,136,W-56,158,t['panel'],t['line'],r=20);s.text(52,151,'How hard it looks',13,None,True)
             for i,(k,q) in enumerate(vision.MODES.items()):
                 x=52+i*286;on=f['mode']==k;s.button('mode_'+k,x,186,270,44,q['name'],lambda k=k:s.set_mode(k),'on' if on else 'plain');s.text(x+4,242,q['info'],10,t['text'] if on else t['dim'],width=262)
             s.switch('animate',s.row(1.86,'Animations','Honey that moves, drops and bubbles. Off: the honeycomb still shows the exact level.'))
-            s.switch('dock',s.row(3.7,'Game inside this window','Full-screen dashboard with the game in it. Off: small window, the game keeps its own size.'))
             c=s.eye.cost();s.text(28,402,'The macro looks less often by itself while it makes honey, and the AI Vision page only works while it is open.',10,t['dim'],width=W-56)
             s.text(28,430,f'This app right now: {c[0]:.0f}% of one processor core, {c[1]:.0f} MB memory.' if c else '',11)
         elif s.tab_set=='Recovery':
@@ -298,6 +306,21 @@ class Window(board.Board):
         try:note=(s.a.home/'Updates'/'notice.txt').read_text(encoding='utf-8-sig').strip()[:90] if os.getenv('AMBER_MANAGED') else 'Standalone build'
         except OSError:note=''
         s.text(28,609,f'Version {VERSION}.  {note}',10,t['dim'])
+    def set_size(s,k):
+        s.cfg['window']=k;s.save();s.note='Inside the dashboard the game always fits by itself. Switch the dashboard off to use this size.' if s.docked else ''
+        if s.docked:return
+        m=s.a.available_players()
+        if s.running():s.refit=True          # the macro does it at a moment when nothing is moving
+        elif len(m)==1:s.dock.adapt(m[0],k)
+    refit=False
+    def bring(s,h):
+        """The game out of the taskbar and at the right size, in front again. On the macro's thread, while it stands still."""
+        u=s.a.u;s.refit=False
+        if s.docked:
+            if u.IsIconic(h):u.ShowWindow(h,9);time.sleep(.6)
+            s.put_game(h)
+        else:got=s.dock.adapt(h,s.cfg['window']);s.log.add(f'The game is {got[2]} x {got[3]} now')
+        u.keybd_event(0x12,0,0,0);u.SetForegroundWindow(h);u.keybd_event(0x12,0,2,0);time.sleep(.3)          # Windows lets a program change the window in front only after a key press
     def loud(s,d):s.step('volume',d,0,100);s.sounds.set(s.cfg['volume']);s.sounds.play('field')
     def set_mode(s,k):
         s.cfg['mode']=k;s.save()
@@ -788,7 +811,7 @@ class Window(board.Board):
         s.v.after(350,lambda:s.keep_scan(h))
     def keep_scan(s,h):
         if s.a.player()!=h:s.message='The scan was interrupted. Keep Roblox in front and scan again.';s.page='Run';s.draw();return
-        got=hotbar.read(*s.client(h));n=0
+        got=hotbar.read(*screen.client(h));n=0
         for i,im in enumerate(got):
             if im is None:continue
             n+=1;old=s.cards[i]
@@ -801,13 +824,13 @@ class Window(board.Board):
         a=s.a;s.stop.clear();f=s.cfg
         slots=[dict(key=str(i+1),when=q['when'],every=q['every'],picture=s.cards[i]) for i,q in enumerate(f['slots']) if q['when']!='off' and s.cards[i] is not None]
         own=None if f['pattern']=='Middle loop' else s.shelf().get(f['pattern']);reach=FAR[f['reach']]
-        asked=[0]
+        asked=[0];down=[0]
         def wake():
             """After a pause: is the game in front again? Asked once to come forward, then it is the user's click that counts."""
             if a.u.GetForegroundWindow()==h:asked[0]=0;return True
             if not asked[0]:
                 asked[0]=1
-                if a.u.IsIconic(h):a.u.ShowWindow(h,9)
+                if a.u.IsIconic(h):s.bring(h)
                 a.u.keybd_event(0x12,0,0,0);a.u.SetForegroundWindow(h);a.u.keybd_event(0x12,0,2,0);time.sleep(.3)          # Windows lets a program change the window in front only after a key press
                 if a.u.GetForegroundWindow()!=h:s.message='Click the game to go on.'
             return False
@@ -815,8 +838,14 @@ class Window(board.Board):
         def away():
             """Held because another window is in front. From this app it goes back by itself once nobody uses it any more; another program is never pushed aside."""
             front=a.u.GetForegroundWindow()
-            if front==h:return True
+            if front==h and not a.u.IsIconic(h):return True
             if not a.u.IsWindow(h):s.stop.set();return False
+            if a.u.IsIconic(h):
+                down[0]=down[0] or time.monotonic()
+                if s.cfg['back'] and time.monotonic()-down[0]>1.5:down[0]=0;s.log.add('The game was minimised, bringing it back',True);s.bring(h)
+                elif not s.cfg['back'] and not s.message.startswith(AWAY):s.before,s.message=s.message,AWAY+' Open the game to go on.'
+                return False
+            down[0]=0
             if front and ours(front):
                 if time.monotonic()-s.touched>1.5:a.u.SetForegroundWindow(h)
             elif not s.message.startswith(AWAY):s.before,s.message=s.message,AWAY+' Click the game to go on.'
@@ -826,14 +855,15 @@ class Window(board.Board):
             if job.state.hold.is_set() and job.grounded():
                 job.rest(s.stop.is_set,wake)
                 if s.stop.is_set():raise a.Finished('Stopped')
+            if s.refit and job.grounded():job.rest(s.stop.is_set,lambda:(s.refit and s.bring(h)) or True,'the window gets another size')
             front=a.u.GetForegroundWindow()
             if not front:          # Windows is between two windows: that lasts an instant
                 end=time.monotonic()+.6
                 while not (front:=a.u.GetForegroundWindow()) and time.monotonic()<end and not s.stop.is_set():time.sleep(.02)
                 if front==h:job.regrip()
-            if front!=h:
+            if front!=h or a.u.IsIconic(h):
                 if not a.u.IsWindow(h):raise a.Finished('Stopped because Roblox was closed')
-                if not ours(front) or s.docked and job.grounded():          # no key may reach another window: stand still until the game is in front again
+                if not ours(front) or a.u.IsIconic(h) or s.docked and job.grounded():          # no key may reach another window: stand still until the game is in front again
                     job.rest(s.stop.is_set,away,'the game is not in front');s.message=s.before if s.message.startswith(AWAY) else s.message
                     if s.stop.is_set():raise a.Finished('Stopped')
                     return
@@ -857,7 +887,9 @@ class Window(board.Board):
         def work():
             end='One trip done'
             try:
-                if s.docked and not s.put_game(h):s.log.add('The game could not be put into the dashboard, so it keeps its own size',True)
+                if not s.docked or not s.put_game(h):
+                    if s.docked:s.log.add('The game could not be put into the dashboard, so it gets a window of its own',True)
+                    q=s.dock.adapt(h,f['window']);s.log.add(f'The game is {q[2]} x {q[3]}, display scale {screen.scale(h)*100:.0f}%')
                 job.run(once=not f['repeat'])
             except a.Finished as ex:end=str(ex);job.state.enter('idle',end)
             except pinerun.Lost as ex:end=f'Stopped safely: {ex}';job.flight.keep(job,end,'The run ended');job.state.enter('error',end);s.log.fault(end)

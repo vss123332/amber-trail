@@ -41,8 +41,9 @@ Never post your Discord webhook link, your bot token or `run.json`. They let oth
 | `evalnew.py`, `evalmulti.py` | Measure how often fields are recognised |
 | `beesmas.py`, `importnatro.py`, `natro.dat.json` | Extra stops, and the routes and quest lists from Natro Macro |
 | `ui.py`, `skin.py`, `comb.py`, `vision.py` | The window, its look, the honeycomb and the AI Vision page |
-| `dock.py`, `board.py` | The full-screen dashboard with the game in it |
-| `screen.py`, `console.py` | Reading the screen, the console and the item rings |
+| `dock.py`, `board.py` | The full-screen dashboard with the game in it, and the right size for the game's own window |
+| `screen.py`, `console.py` | Reading the screen at every display scale, the console and the item rings |
+| `synth.py`, `test_sizes.py` | Fake screens of other sizes, made from recordings |
 | `history.py` | The sessions on the Statistics page |
 | `report.py`, `hourly.py`, `bot.py` | Discord reports, graphs and slash commands |
 | `patterns.py`, `hotbar.py` | Walking patterns and hotbar slots |
