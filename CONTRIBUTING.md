@@ -33,6 +33,10 @@ Never post your Discord webhook link, your bot token or `run.json`. They let oth
 | `creature.py`, `simcreature.py` | Follows creatures and steps aside, and a simulation of that |
 | `booster.py`, `landmarks.py` | The trip to the Red Field Booster, and the signs on the way |
 | `feat.py`, `nn.py`, `tokens.npz` | Tells the kinds of tokens apart |
+| `tokens.py`, `buffs.py`, `buffs.npz` | Follows each token from first sight to pickup, and reads the buff icons that prove one |
+| `tokenbook.py`, `tokenfaces.png`, `tokeninfo.json` | The Collected and Book pages |
+| `cuttokens.py`, `traintokens.py`, `evaltokens.py`, `evaltracks.py`, `makebook.py`, `makebuffs.py` | Train and measure the token names, from your own recordings |
+| `rejoin.py`, `flight.py` | Back into the game after a disconnect, and the last minute before a problem |
 | `buildmap.py`, `buildfield.py`, `growfield.py`, `buildrefs.py` | Make the maps from recorded screenshots |
 | `evalnew.py`, `evalmulti.py` | Measure how often fields are recognised |
 | `beesmas.py`, `importnatro.py`, `natro.dat.json` | Extra stops, and the routes and quest lists from Natro Macro |
@@ -53,7 +57,7 @@ Never post your Discord webhook link, your bot token or `run.json`. They let oth
 
 ## The missing test pictures
 
-All tests except `test_bot.py` need a folder `testdata/` with game screenshots. It is not in the repository, because the pictures show the names of other players. If you want to work on recognition, ask in an issue.
+All tests except `test_bot.py` and `test_tokens.py` need a folder `testdata/` with game screenshots. It is not in the repository, because the pictures show the names of other players. If you want to work on recognition, ask in an issue.
 
 ## Licence
 

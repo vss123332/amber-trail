@@ -83,7 +83,7 @@ class Reporter:
         except OSError as ex:s.error=str(ex) if 'Discord' in str(ex) else 'no connection'
         except Exception as ex:s.error=type(ex).__name__          # a report must never end the thread
     def totals(s):
-        j=s.job;return [dict(name=n,value=str(v),inline=True) for n,v in (('Honey trips',j.cycles),('Tokens',j.tokens),('Bags lost',j.bags),('Time running',clock(time.monotonic()-s.began)))]
+        j=s.job;m=getattr(j,'memory',None);return [dict(name=n,value=str(v),inline=True) for n,v in (('Honey trips',j.cycles),('Tokens',f'{j.tokens} ({sum(m.sure.values())} proven)' if m and m.sure else j.tokens),('Bags lost',j.bags),('Time running',clock(time.monotonic()-s.began)))]
     def live(s,trip):
         j=s.job;n=min(10,round(j.level*10));s.put(dict(title=f'Trip {trip}: {STAGE.get(j.stage,"Starting")}',color=BLUE,description=f'Backpack {"▰"*n}{"▱"*(10-n)} {j.level*100:.0f}% (returns at {s.percent}%)\nUpdated <t:{int(time.time())}:R>',fields=s.totals()),s.look())
     def sample(s,now):
@@ -96,6 +96,8 @@ class Reporter:
             if s.dead or not s.stats.span(a,b):return
             shift=time.time()-time.monotonic();words=hourly.summary(s.stats,a,b)[1];icon={'This period':'🍯','Session':'🕒','Activity':'🐝','Results':'🎯'}
             fields=[dict(name=f'{icon[k]} {k}',value='\n'.join(f'{n}: **{v}**' for n,v in q),inline=True) for k,q in words.items()]
+            m=getattr(s.job,'memory',None);best=list(m.report()['names'].items())[:6] if m and m.found else []
+            if best:fields.append(dict(name='🪙 Tokens of this run',value='\n'.join(f'{n}: **{q[1]+q[2]}** of {q[0]} seen, {q[1]} proven' for n,q in best),inline=False))
             s.send('POST','?wait=true',dict(title=time.strftime('[%H:%M] ',time.localtime(b+shift))+title,color=GREEN,fields=fields),hourly.draw(s.stats,a,b,shift))
         except Exception as ex:s.error=f'no graphs: {type(ex).__name__}'          # must never end the reports
     def put(s,embed,image=None):

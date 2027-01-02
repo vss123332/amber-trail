@@ -22,7 +22,8 @@ It gathers in the field you pick, does your quests, makes honey and starts again
 - **Works in 12 fields.** Click one and it stays there: Pine Tree, Strawberry, Rose, Pepper, Blue Flower, Cactus, Mountain Top, Sunflower, Dandelion, Spider, Pineapple or Pumpkin.
 - **Does quests.** It reads your quest log, works on what it can, and hands in to Polar, Brown, Black and Spirit Bear. You choose which quests count.
 - **Knows where it is.** It compares the screen with built-in maps, by day and by night, and shows how sure it is. No timed walking in the fields.
-- **Picks tokens by your order.** 15 kinds, sorted the way you like. Switch off what you don't want.
+- **Knows 32 kinds of tokens by name**, and shows the name over the game. Sort them your way or let it decide. It counts a pickup as proven only when the game shows the buff.
+- **Comes back after a disconnect** and takes a new hive. Never when you joined from another device.
 - **Dodges creatures** such as Mondo Chick while it gathers.
 - **Puts the game inside its dashboard**, next to the backpack, the console and the map.
 - **Lets go when you switch windows.** It sends keys only while the game is in front, and goes on when you come back.
@@ -37,10 +38,10 @@ It looks at the screen and uses keyboard and mouse. It never reads or changes th
 |---|---|
 | ![The Fields page with twelve fields](docs/img/fields.png) | ![The Quests page with switches and progress bars](docs/img/quests.png) |
 | **Fields**: one click to move | **Quests**: read from the game's own log |
-| ![The AI Vision page while it steps aside for Mondo Chick](docs/img/vision.png) | ![The Tokens page with an order from 1 to 15](docs/img/tokens.png) |
-| **AI Vision**: what it sees, and why it is sure | **Tokens**: your order, your switches |
-| ![The Statistics page with sessions and graphs](docs/img/stats.png) | ![The Look page with seven themes](docs/img/look.png) |
-| **Statistics**: every session | **Look**: seven themes, three slot shapes |
+| ![The AI Vision page while it steps aside for Mondo Chick](docs/img/vision.png) | ![The Collected page with proven and possible pickups for each kind of token](docs/img/collected.png) |
+| **AI Vision**: what it sees, and why it is sure | **Tokens**: what it picked up, and what is proven |
+| ![The token book with 32 kinds and how each one is proven](docs/img/book.png) | ![The Statistics page with sessions and graphs](docs/img/stats.png) |
+| **Token book**: every kind, and how well it is known | **Statistics**: every session |
 
 *These pages show sample data.* [GUIDE.md](GUIDE.md) explains every page.
 
@@ -48,7 +49,7 @@ It looks at the screen and uses keyboard and mouse. It never reads or changes th
 
 - You need a **glider or parachute**. The walking route is not finished.
 - It has only been tested on **one laptop at 2560 × 1440**. Reports from other screens are very welcome.
-- It **can still lose a bag** of pollen. In 24 hours of runs with version 6 it made 129 honey trips and lost 7 bags.
+- It **can still lose a bag** of pollen. In an 8 hour run of version 6.4.3 it made 66 honey trips and lost 2 bags.
 - **The trip to the Red Field Booster is experimental.** It failed in its last live test. The route has been changed since, but not yet walked in the game.
 - Macros can go against the rules of Roblox or the game. **Use it at your own risk.**
 - Never give any macro your Roblox password. This one never asks for it.

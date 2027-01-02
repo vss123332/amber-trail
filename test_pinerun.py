@@ -257,9 +257,9 @@ class Meadow(p.Pine):
     def steer(s,k):pass
     def release(s):pass
     def debug(s,big,view,found,memo,goal,level):s.aims.append(goal and goal['kind'])
-old=p.find_tokens;hot=lambda k:np.eye(len(p.KINDS))[p.KINDS.index(k)]
+old=p.find_tokens;hot=lambda k:np.eye(len(p.NAMES))[p.NAMES.index(k)]
 for kw,want in (({},'Token Link'),(dict(unwanted=('Token Link',)),'Honey'),(dict(order=('Honey','Token Link')),'Honey')):
-    j=Meadow(None,**kw);p.find_tokens=lambda big:([(.9,1.5,0.,0,0,hot('Honey')),(.9,-3.,-3.,0,0,hot('Token Link'))],None);j.gather(.4);assert j.aims[-1]==want and set(j.aims[:2])<={None,want},(kw,j.aims)
+    j=Meadow(None,**kw);p.find_tokens=lambda big,raw=None:([(.9,1.5,0.,0,0,hot('Honey')),(.9,-3.,-3.,0,0,hot('Token Link'))],None);j.gather(.4);assert j.aims[-1]==want and set(j.aims[:2])<={None,want},(kw,j.aims)
 p.find_tokens=old
 # twelve failures in a row stop the session; a success resets the count; a stop request passes through
 j,log=job([0]);j.fly=lambda:(_ for _ in ()).throw(p.Lost('x'))
@@ -420,7 +420,7 @@ class Ink:
     def itemconfigure(s,*q,**k):pass
     def delete(s,i):s.at.pop(i)
 def ring_error(jitter,seed=2):
-    g=np.random.default_rng(seed);m=console.Markers.__new__(console.Markers);m.v=Ink();m.box=(0,0,2560,1440);m.screen=p.screen;m.sight=None;m.here=None;m.last=0.;m.rings={};m.aim=None;m.ok=True;m.line=m.v.make();m.dot=[m.v.make(),m.v.make()];m.name=[m.v.make(),m.v.make()]
+    g=np.random.default_rng(seed);m=console.Markers.__new__(console.Markers);m.v=Ink();m.box=(0,0,2560,1440);m.screen=p.screen;m.sight=None;m.here=None;m.last=0.;m.rings={};m.pops=[];m.done={};m.aim=None;m.ok=True;m.line=m.v.make();m.dot=[m.v.make(),m.v.make()];m.name=[m.v.make(),m.v.make()]
     off=[];moved=[];old=None;tok=(7.,16.);k=0
     for i in range(240):          # four seconds at 60 pictures a second, walking east at 9 tiles a second there and back
         t=i/60;x=9+3*math.sin(t*1.5);keys={'D'} if math.cos(t*1.5)<0 else {'A'}
@@ -531,7 +531,8 @@ class Flash(p.Pine):
     def where(s):s.looks+=1;return (1.,.5,10.,9.,0) if s.looks>5 else None
     def go(s,*a,**k):s.moved+=1;return 1,False
     overhead=tap=wait=release=lambda s,*a,**k:None
-    alive=elsewhere=lambda s:None;pad=lambda s,*a:None
+    alive=elsewhere=lambda s:None;pad=lambda s,*a:None;shot=lambda s:np.zeros((360,640,3),'uint8')
+_bed=p.bed;p.bed=lambda im:(None,0.,2.,None);j=Flash('field');assert j.find_field() and j.moved==4,'at the rim it walks back in';p.bed=_bed
 j=Flash('field');assert j.find_field() and not j.moved;j=Flash('home');assert j.find_field() and j.moved
 # the character died in a field: no search from the hive, and the field gets a pause. A search for it once lasted 150 seconds, three times in a row
 class Dead(Flash):

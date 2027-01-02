@@ -14,15 +14,15 @@ Look=collections.namedtuple('Look','field sure level right bottom turn rivals wh
 _lock=threading.Lock()          # the maps are prepared once, whoever needs them first
 def _geometry():
     import pinerun as p
-    global _p,_cut,_ok
+    global _p,_cut,_ok,_mask
     m=p.S*p.SPAN;_cut=slice(m-R*p.S,m+R*p.S);_ok={}
     for q in (1,2):
         n=2*R*q;ok=(cv.resize(p._seen[_cut,_cut],(n,n),interpolation=cv.INTER_AREA)>.9).astype('float32');y,x=np.mgrid[:n,:n]-n/2+.5;hole=(np.hypot(x,y)>=2*q).astype('float32');_ok[q]=ok*hole          # without the player
-    _ok['hole']=hole;_p=p
-_p=None
+    _ok['hole']=hole;_p=p;_mask=p._seen
+_p=_mask=None
 def features(im,zoom=1.):
     """What a 640x360 view shows of the ground, 2 cells per tile: local light and dark, red against green, blue against yellow. And which cells count."""
-    if _p is None:_geometry()
+    if _p is None or _mask is not _p._seen:_geometry()          # also when the window has changed its size
     n=2*R*2;ground,ok=_p.flat(im),_ok[2]
     if zoom!=1:m=_p.S*_p.SPAN;M=np.float32([[1/zoom,0,m*(1-1/zoom)],[0,1/zoom,m*(1-1/zoom)]]);w=(2*m,2*m);ground=cv.warpAffine(ground,M,w,flags=cv.INTER_AREA);ok=(cv.resize(cv.warpAffine(_p._seen,M,w)[_cut,_cut],(n,n),interpolation=cv.INTER_AREA)>.9).astype('float32')*_ok['hole']          # a closer camera shows less ground, larger
     a=cv.resize(ground[_cut,_cut],(n,n),interpolation=cv.INTER_AREA).astype('float32');r,g,b=np.moveaxis(a,-1,0);L=(r+2*g+b)/4+1

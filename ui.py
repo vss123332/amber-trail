@@ -3,10 +3,10 @@ import ctypes as c,json,math,os,queue,re,threading,time,tkinter as tk,shutil,tra
 from functools import lru_cache
 import numpy as np
 from PIL import Image,ImageDraw,ImageTk
-import beesmas,board,bot,comb,console,dock,fields,history,hotbar,hourly,patterns,quests,report,skin,sound,states,vision
+import beesmas,board,bot,comb,console,dock,fields,flight,history,hotbar,hourly,patterns,quests,report,skin,sound,states,tokenbook,vision
 from report import clock
 from tkinter import filedialog,simpledialog
-VERSION='6.2.1'
+VERSION='6.4.4'
 W,H=960,640
 THEMES={
  'Honey':dict(bg='#100e0a',panel='#1a1610',line='#3b301b',text='#f7edd8',dim='#ab9a78',accent='#f5b21c',on='#241700',second='#62c8cf'),
@@ -30,7 +30,7 @@ WALKS=('pinetree','spider','strawberry','blueflower')          # reached without
 def short(k):return quests.NAMES[k].rsplit(' ',1)[0]
 SIDE=176          # the bar with the pages, left of the canvas
 PAGES=[('Run','Dashboard'),('Fields','Fields'),('Vision','AI Vision'),('Boosters','Boosters'),('Navigation','Navigation'),('Quests','Quests'),('Tokens','Tokens'),('Pattern','Pattern'),('Slots','Slots'),('Statistics','Statistics'),('Console','Console'),('Discord','Discord'),('Settings','Settings'),('Look','Look')]
-CHIP={'gather':'accent','convert':'accent','full':'accent','error':'bad','recover':'bad','paused':'second','locate':'second','verify':'second'}          # the colour of the state light
+CHIP={'reconnect':'bad','gather':'accent','convert':'accent','full':'accent','error':'bad','recover':'bad','paused':'second','locate':'second','verify':'second'}          # the colour of the state light
 BAD='#e8604c'
 def th(n):return f"{n}{'th' if 10<=n%100<=20 else {1:'st',2:'nd',3:'rd'}.get(n%10,'th')}"
 FAR={'free':None,'near':4,'line':0}
@@ -66,10 +66,10 @@ NAV=39          # the height of a line in the bar with the pages
 class Window(board.Board):
     H=H
     def __init__(s,root,app):
-        s.r,s.a=root,app;s.tokens=Image.open(app.resources/'tokenpics.png').convert('RGBA');s.file=app.home/'run.json';s.cfg=dict(percent=95,speed=18.,repeat=True,theme='Honey',shape='Rounded',mode='Balanced',animate=True,volume=30,boxes=True,glider=True,pattern='Middle loop',reach='free',dodge=True,dock=True,big=False,view=1.,boost='quest',discord=False,hook='',bot='',shots=True,overlay=True,markers=True,beesmas=False,quests=False,skip=[],givers=['polar','brown','black','spirit'],order=list(KINDS),unwanted=[],hive=None,field='pinetree',slots=[dict(when='off',every=60) for _ in range(7)])
+        s.r,s.a=root,app;s.tokens=Image.open(app.resources/'tokenpics.png').convert('RGBA');s.file=app.home/'run.json';s.cfg=dict(percent=95,speed=18.,repeat=True,theme='Honey',shape='Rounded',mode='Balanced',animate=True,volume=30,boxes=True,glider=True,pattern='Middle loop',reach='free',dodge=True,ranked=True,rejoin=True,flight=True,dock=True,big=False,view=1.,boost='quest',discord=False,hook='',bot='',shots=True,overlay=True,markers=True,beesmas=False,quests=False,skip=[],givers=['polar','brown','black','spirit'],order=list(KINDS),unwanted=[],hive=None,field='pinetree',slots=[dict(when='off',every=60) for _ in range(7)])
         s.load();s.page='Run';s.pick=0;s.job=None;s.thread=None;s.stop=threading.Event();s.started=0;s.ended=0;s.pending=None;s.classic=None;s.rep=None;s.note='';s.log=console.Log();s.over=s.marks=s.game=None;s.back=0;s.shown=s.wanted=False
         s.events=queue.Queue();s.message='Some settings were damaged and are back to normal. Please check the Settings and Discord pages.' if s.damaged else 'Ready. Stand on your hive pad and press Start.';s.hot=None;s.keys={};s.ink=[];s.drawing=False;s.first=0;s.book={};s.areas=[];s.sig=None;s.focus=None
-        s.cards=[s.card(i) for i in range(7)];s.side='Reports';s.todo=queue.Queue();s.bot=None;s.connect();s.logged=s.read_quests();s.top=0;s.reading=False
+        s.cards=[s.card(i) for i in range(7)];s.side='Reports';s.tab='Order';s.leaf=None;s.faces=Image.open(app.resources/'tokenfaces.png').convert('RGB');s.todo=queue.Queue();s.bot=None;s.connect();s.logged=s.read_quests();s.top=0;s.reading=False
         root.title(f'Amber Trail {VERSION}');root.resizable(False,False)
         s.nav=tk.Canvas(root,width=SIDE,height=H,highlightthickness=0,bd=0);s.nav.pack(side='left');s.tabs=[];s.slide=None;s.navs=[]
         s.v=tk.Canvas(root,width=W,height=H,highlightthickness=0,bd=0,takefocus=1);s.v.pack(side='left');s.deck,s.foot,s.low=(board.Panel(tk.Canvas(root,highlightthickness=0,bd=0)) for _ in range(3));s.dock=dock.Dock(app.u);s.kept={};s.graphs={};s.t=THEMES[s.cfg['theme']]
@@ -107,10 +107,10 @@ class Window(board.Board):
         among=lambda names:lambda v:v if v in names else None;whole=lambda lo,hi:lambda v:min(hi,max(lo,int(v)))
         take('percent',whole(5,100));take('speed',lambda v:min(60.,max(10.,float(v))));take('theme',among(list(THEMES)));take('shape',among(SHAPES));take('reach',among([k for k,_ in REACH]));take('mode',among(list(vision.MODES)));take('volume',whole(0,100))
         if 'mode' not in d:f['theme']='Honey'          # first start with the new look; the old themes are still there to pick
-        for k in ('repeat','glider','shots','overlay','markers','beesmas','quests','animate','boxes','dodge','dock','big'):take(k,bool)
+        for k in ('repeat','glider','shots','overlay','markers','beesmas','quests','animate','boxes','dodge','dock','big','rejoin','flight'):take(k,bool)
         take('view',lambda v:min(1.,max(.5,float(v))));take('boost',among([k for k,_ in board.BOOSTS]))
         take('hook',lambda v:report.parse(report.BASE+str(v)) or '');take('discord',lambda v:bool(v) and bool(f['hook']));take('bot',lambda v:str(v or ''))
-        take('skip',lambda v:[str(q)[:80] for q in v][:60]);take('givers',lambda v:[k for k,_ in GIVERS if k in v]);take('unwanted',lambda v:[k for k in KINDS if k in v]);take('hive',lambda v:v if isinstance(v,int) and v in range(6) else None)
+        take('skip',lambda v:[str(q)[:80] for q in v][:60]);take('givers',lambda v:[k for k,_ in GIVERS if k in v]);take('unwanted',lambda v:[k for k in dict.fromkeys((*KINDS,*tokenbook.NAMES)) if k in v]);take('hive',lambda v:v if isinstance(v,int) and v in range(6) else None)
         take('order',lambda v:(lambda o:o+[k for k in KINDS if k not in o])(list(dict.fromkeys(k for k in v if k in KINDS))));take('field',among([k for k,_ in PLACES]));take('pattern',among(list(s.shelf())))
         def slots(v):
             for q,n in zip(f['slots'],v):
@@ -269,7 +269,7 @@ class Window(board.Board):
         s.text(212,568,'Before every press the macro checks that this picture is still in the slot.',10,t['dim'])
     def page_settings(s):
         t,f=s.t,s.cfg;s.text(28,82,'Settings',20,None,True)
-        for i,k in enumerate(('General','Performance','Navigation')):s.button('set '+k,W-28-(3-i)*130+8,84,122,36,k,lambda k=k:setattr(s,'tab_set',k),'on' if s.tab_set==k else 'plain',10)
+        for i,k in enumerate(('General','Performance','Navigation','Recovery')):s.button('set '+k,W-28-(4-i)*130+8,84,122,36,k,lambda k=k:setattr(s,'tab_set',k),'on' if s.tab_set==k else 'plain',10)
         if s.tab_set=='General':
             y=s.row(0,'Return home at','How full the backpack gets before going back to the hive.');s.stepper('percent',W-52-190,y+21,f"{f['percent']}%",lambda:s.step('percent',-5,5,100),lambda:s.step('percent',5,5,100))
             s.switch('repeat',s.row(1,'Keep going','Repeats trips until you press F8. Off: one trip only. Applies at the next start.'))
@@ -284,6 +284,11 @@ class Window(board.Board):
             s.switch('dock',s.row(3.7,'Game inside this window','Full-screen dashboard with the game in it. Off: small window, the game keeps its own size.'))
             c=s.eye.cost();s.text(28,402,'The macro looks less often by itself while it makes honey, and the AI Vision page only works while it is open.',10,t['dim'],width=W-56)
             s.text(28,430,f'This app right now: {c[0]:.0f}% of one processor core, {c[1]:.0f} MB memory.' if c else '',11)
+        elif s.tab_set=='Recovery':
+            s.switch('rejoin',s.row(0,'Reconnect by itself','After a lost connection, idling or a server shutdown. Never when you joined from another device.'))
+            s.switch('flight',s.row(1,'Flight recorder','Keeps the last minute in pictures when something goes wrong. Shown on the Console page, under Problems.'))
+            y=s.row(2,'Recorded problems',f'The newest {flight.KEEP} stay on this computer. The pictures can show the names of other players.');s.button('openflight',W-52-148,y+19,148,42,'Open folder',s.open_flight)
+            s.text(28,418,'Reconnecting is new and has only been tested with pretend pictures of the message, not with a real disconnect.',10,t['dim'],width=W-56)
         else:
             y=s.row(0,'Walking speed','Your speed without buffs, in studs per second. A starting guess, measured again on every walk.'+(' Applies at the next start.' if s.running() else ''));s.stepper('speed',W-52-190,y+21,f"{f['speed']:g}",lambda:s.step('speed',-1,10,60),lambda:s.step('speed',1,10,60))
             y=s.row(1,'Measure it','Stand in the middle of a field. It walks eight short lines and compares them with the map.');s.button('measure',W-52-148,y+19,148,42,'Measure',s.measure)
@@ -467,10 +472,13 @@ class Window(board.Board):
         threading.Thread(target=work,daemon=True).start()
     aside_done=None
     # tokens
+    WIDE=W
     def page_tokens(s):
-        t,f=s.t,s.cfg;s.text(28,82,'Tokens',20,None,True);s.text(134,92,'It goes for the highest one on this list first. Click the switch to ignore a kind.',11,t['dim'])
+        t,f=s.t,s.cfg;tokenbook.tabs(s)
+        if s.tab!='Order':getattr(tokenbook,s.tab.lower())(s);return
+        s.text(28,82,'Tokens',20,None,True);s.text(28,115,'The highest one on this list first.' if f['ranked'] else 'It decides by value, distance and your buffs.',10,t['dim'])
         for i,k in enumerate(f['order']):
-            x=28+(i//8)*304;y=130+(i%8)*56;on=k not in f['unwanted'];s.shape(x,y,296,50,t['panel'],t['accent'] if i==0 else t['line'],r=14,line=2 if i==0 else 1)
+            x=28+(i//8)*304;y=136+(i%8)*56;on=k not in f['unwanted'];s.shape(x,y,296,50,t['panel'],t['accent'] if i==0 else t['line'],r=14,line=2 if i==0 else 1)
             s.text(x+18,y+25,str(i+1),11,t['dim'],True,'center');s.put(x+33,y+8,lambda:s.token(k,on),('token',k,on));s.text(x+84,y+25,k,12,t['text'] if on else t['dim'],True,'w')
             if i:s.button('up '+k,x+172,y+10,30,30,'↑',lambda i=i:s.shift(i,-1),size=11)
             if i<len(KINDS)-1:s.button('dn '+k,x+206,y+10,30,30,'↓',lambda i=i:s.shift(i,1),size=11)
@@ -478,8 +486,10 @@ class Window(board.Board):
         x=640;s.shape(x,130,W-28-x,442,t['panel'],t['line'],r=20);s.text(x+22,150,'How far it goes',12,None,True)
         for n,(key,label) in enumerate(REACH):s.button('reach '+key,x+22,180+n*46,W-28-x-44,38,label,lambda key=key:(f.update(reach=key),s.job and setattr(s.job,'reach',FAR[key]),s.save()),'on' if f['reach']==key else 'plain')
         s.text(x+22,324,{'free':'Collects anywhere in the field. The pattern is used when no token is in sight.','near':'Leaves the pattern for tokens up to 4 tiles away, then comes back.','line':'Walks the pattern and ignores tokens.'}[f['reach']],10,t['dim'],width=W-28-x-44)
-        s.text(x+22,392,'Circles over the game',12,None,True);on=f['markers'];s.button('markers2',x+22,420,W-28-x-44,38,'On' if on else 'Off',lambda:s.flip('markers'),'on' if on else 'plain')
-        s.text(x+22,470,'Blue: Token Link. Amber: other tokens. Pink: where it goes now.',10,t['dim'],width=W-28-x-44)
+        s.text(x+22,366,'Who decides',12,None,True)
+        for n,(on,label) in enumerate(((True,'My order'),(False,'Automatic'))):s.button('ranked'+label,x+22+n*128,392,120,36,label,lambda on=on:(f.update(ranked=on),s.job and setattr(s.job,'ranked',on),s.save()),'on' if f['ranked']==on else 'plain',10)
+        on=f['markers'];s.button('markers2',x+22,440,W-28-x-44,36,'Names over the game: '+('on' if on else 'off'),lambda:s.flip('markers'),'on' if on else 'plain',10)
+        s.text(x+22,482,'Green known, gold top of your list, cyan going there, orange not sure, red out of reach.',8,t['dim'],width=W-28-x-44)
         s.button('order0',x+22,518,W-28-x-44,38,'Standard order',lambda:(f.update(order=list(KINDS),unwanted=[]),s.shift(0,0)),size=10)
         k=f['order'][0];s.text(28,592,f"First: {k}. {NOTE.get(k,'')}"+('.' if k in NOTE else '')+'  Changes work at once, also during a run.',10,t['dim'])
     def token(s,k,on):
@@ -493,14 +503,41 @@ class Window(board.Board):
         if s.job:s.job.order=tuple(o);s.job.unwanted=tuple(s.cfg['unwanted'])
     ROWS=22
     def page_console(s):
-        t=s.t;s.text(28,82,'Console',20,None,True);on=s.cfg['overlay'];bad=s.errors;rows=s.log.bad(s.ROWS,s.back) if bad else s.log.last(s.ROWS,s.back);s.back=min(s.back,max(0,len(s.log.faults if bad else s.log.rows)-s.ROWS))
-        s.button('errors',150,84,160,38,f'Problems only: {len(s.log.faults)}',lambda:(setattr(s,'errors',not s.errors),setattr(s,'back',0)),'on' if bad else 'plain',10)
+        t=s.t;s.text(28,82,'Console',20,None,True);on=s.cfg['overlay'];rows=s.log.last(s.ROWS,s.back);s.back=min(s.back,max(0,len(s.log.rows)-s.ROWS))
+        s.button('errors',150,84,160,38,f'Problems: {len(s.flights())}',lambda:setattr(s,'errors',not s.errors),'on' if s.errors else 'plain',10)
         s.button('overlay',W-28-314,84,190,38,'Over the game: '+('on' if on else 'off'),lambda:s.flip('overlay'),'on' if on else 'plain',10);on=s.cfg['markers'];s.button('markers',W-28-516,84,190,38,'Item markers: '+('on' if on else 'off'),lambda:s.flip('markers'),'on' if on else 'plain',10);s.button('copylog',W-28-112,84,112,38,'Copy',s.copy_log,size=10)
+        if s.errors:s.problems();return
         s.shape(28,136,W-56,476,t['panel'],t['line'],r=20);s.area('log',28,136,W-56,476,lambda:None)
-        if not rows:s.text(52,156,'No problems so far.' if bad else 'Every check and move shows up here once the macro runs.',11,t['dim'])
+        if not rows:s.text(52,156,'Every check and move shows up here once the macro runs.',11,t['dim'])
         for i,q in enumerate(rows):s.v.create_text(52,152+i*20,text=console.line(q)[:104],fill=BAD if q in s.log.faults else t['accent'] if q[3] else t['text'],font=('Cascadia Mono',10),anchor='nw')
         if s.back:s.text(W-52,586,f'{s.back} newer lines below',10,t['dim'],anchor='ne')
-    errors=False
+    errors=False;flown=None;frame_at=0;flights_=(-9.,[])
+    def flights(s):
+        """Read from disk every two seconds at most: the page is drawn for every new line."""
+        if time.monotonic()-s.flights_[0]>2:s.flights_=time.monotonic(),flight.load(s.a.home/'problems')
+        return s.flights_[1]
+    def problems(s):
+        """What the flight recorder kept: a list, and for the chosen one what happened, with the last pictures before it."""
+        t=s.t;rows=s.flights();s.shape(28,136,316,476,t['panel'],t['line'],r=20)
+        if not rows:s.text(48,156,'Nothing recorded yet.' if s.cfg['flight'] else 'The flight recorder is switched off. Settings, Recovery.',11,t['dim'],width=276);return
+        d,q=next((r for r in rows if r[0].name==s.flown),rows[0]);done=sum(r[1].get('recovered') is not None for r in rows);s.text(48,150,f'{done} of {len(rows)} recovered by itself',10,t['dim'])
+        for i,(f,r) in enumerate(rows[:12]):
+            y=174+i*35;name='flown '+f.name;on=f==d;hot=s.area(name,38,y,296,33,lambda f=f:(setattr(s,'flown',f.name),setattr(s,'frame_at',0)))
+            if on or hot or s.focus==name:s.shape(38,y,296,33,mix(t['panel'],t['accent'],.16 if on else .06),t['text'] if s.focus==name else None,r=9)
+            s.text(48,y+8,f.name[5:16].replace('.',':'),9,t['dim']);s.text(128,y+7,r['problem'][:28]+('...' if len(r['problem'])>28 else ''),10,BAD if r.get('recovered') is None else None)
+        x=356;w=W-28-x;s.shape(x,136,w,476,t['panel'],t['line'],r=20);pics=sorted(d.glob('*.jpg'));n=min(s.frame_at,len(pics)-1)
+        if pics:
+            def small(f=pics[n]):
+                try:im=Image.open(f).convert('RGB');im.thumbnail((400,225));return im
+                except OSError:return Image.new('RGB',(400,225),t['line'])
+            s.put(x+20,152,small,('flown',str(pics[n])));s.button('older',x+430,152,126,38,'Earlier',lambda:setattr(s,'frame_at',min(len(pics)-1,n+1)),size=10);s.button('newer',x+430,198,126,38,'Later',lambda:setattr(s,'frame_at',max(0,n-1)),size=10);s.text(x+430,250,f'{int(pics[n].name[:4])} s before',11);s.text(x+430,272,f'picture {len(pics)-n} of {len(pics)}',9,t['dim'])
+        y=392;spot=q.get('spot');back=q.get('recovered')
+        for a,b in (('Problem',q['problem']),('Meaning',q.get('means','-')),('Destination',q.get('going','-')),('It was',f"{states.name(q['state']) if q.get('state') in states.STATES else '-'}, {q.get('why') or '-'}"),('Last place',(fields.title(q['seen'])+f", {q['sure']*100:.0f}% sure" if q.get('seen') and q.get('sure') is not None else 'none recognised')+(f', {spot[0]} from the east, {spot[1]} from the south edge' if spot else '')),('Recovery',(q.get('then') or 'It tries again')+(f'. Back at work after {hourly.spell(back)}' if back is not None else '. Not back at work yet, or stopped')),('Hint',q.get('hint','-'))):
+            s.text(x+20,y,a,10,t['dim']);s.text(x+112,y,str(b)[:72]+('...' if len(str(b))>72 else ''),10);y+=29
+    def open_flight(s):
+        d=s.a.home/'problems'
+        try:d.mkdir(parents=True,exist_ok=True);os.startfile(d)
+        except OSError as ex:s.message=f'The folder could not be opened: {ex}'
     def copy_log(s):s.r.clipboard_clear();s.r.clipboard_append(s.log.text())
     def page_discord(s):
         t,f=s.t,s.cfg;s.text(28,82,'Discord '+s.side.lower(),20,None,True)
@@ -578,6 +615,8 @@ class Window(board.Board):
         s.cfg[key]=not s.cfg[key];s.save()
         if key=='quests' and s.job:s.job.quests=s.cfg[key]
         if key=='dodge' and s.job:s.job.dodge=s.cfg[key]
+        if key=='rejoin' and s.job:s.job.rejoins=s.cfg[key]
+        if key=='flight' and s.job:s.job.flight.home=s.a.home/'problems' if s.cfg[key] else None
         if key=='beesmas' and s.job:s.job.events=s.events_now()
         if key=='dock':(s.enter if s.cfg[key] else s.leave)()
         if key=='discord' and s.rep and s.rep.hook:s.rep.dead=not s.cfg[key]
@@ -809,7 +848,7 @@ class Window(board.Board):
         def say(t):
             s.events.put((job,t));s.log.add(t,True)
             if rep:rep.note(t)
-        job=pinerun.Pine(h,check,say,f['speed'],f['percent'],slots,f['glider'],own,reach,s.log.add);s.job=job;job.farm=None if f['field']=='pinetree' else f['field'];job.off=('redboost',) if f['boost']=='off' else ();job.records=s.a.home/'navigation';job.events,job.diary=s.events_now(),beesmas.Diary(s.a.home/'events.json');job.quests=f['quests'];job.dodge=f['dodge'];job.skip,job.givers,job.order,job.unwanted=tuple(f['skip']),tuple(f['givers']),tuple(f['order']),tuple(f['unwanted']);job.seen_quests=s.keep_quests;job.settle(f['hive']);job.care=vision.MODES[f['mode']];job.own=s.refs;s.rested=job.paused();s.session=int(time.time());s.kept_at=time.monotonic();s.was='idle';s.started=time.monotonic()
+        job=pinerun.Pine(h,check,say,f['speed'],f['percent'],slots,f['glider'],own,reach,s.log.add);s.job=job;job.farm=None if f['field']=='pinetree' else f['field'];job.off=('redboost',) if f['boost']=='off' else ();job.records=s.a.home/'navigation';job.events,job.diary=s.events_now(),beesmas.Diary(s.a.home/'events.json');job.quests=f['quests'];job.dodge=f['dodge'];job.ranked=f['ranked'];job.rejoins=f['rejoin'];job.flight.home=s.a.home/'problems' if f['flight'] else None;job.skip,job.givers,job.order,job.unwanted=tuple(f['skip']),tuple(f['givers']),tuple(f['order']),tuple(f['unwanted']);job.seen_quests=s.keep_quests;job.settle(f['hive']);job.care=vision.MODES[f['mode']];job.own=s.refs;s.rested=job.paused();s.session=int(time.time());s.kept_at=time.monotonic();s.was='idle';s.started=time.monotonic()
         s.rep=rep=report.Reporter(f['hook'],job,f['percent'],lambda:report.picture(h) if f['shots'] else None,lambda:hourly.read(h)) if f['discord'] and f['hook'] else report.Reporter('',job,f['percent'],count=lambda:hourly.read(h))
         job.trouble=s.log.fault;s.log.keep(s.a.home/'log.txt');s.log.add('Started',True)
         s.game=h;s.box=None;s.wanted=False;s.land();s.failed=False
@@ -821,8 +860,8 @@ class Window(board.Board):
                 if s.docked and not s.put_game(h):s.log.add('The game could not be put into the dashboard, so it keeps its own size',True)
                 job.run(once=not f['repeat'])
             except a.Finished as ex:end=str(ex);job.state.enter('idle',end)
-            except pinerun.Lost as ex:end=f'Stopped safely: {ex}';job.state.enter('error',end);s.log.fault(end)
-            except Exception as ex:end=f'Stopped: {type(ex).__name__}: {ex}';job.state.enter('error',end);s.log.fault(end+'\n'+traceback.format_exc()[-1500:])
+            except pinerun.Lost as ex:end=f'Stopped safely: {ex}';job.flight.keep(job,end,'The run ended');job.state.enter('error',end);s.log.fault(end)
+            except Exception as ex:end=f'Stopped: {type(ex).__name__}: {ex}';job.flight.keep(job,end,'The run ended');job.state.enter('error',end);s.log.fault(end+'\n'+traceback.format_exc()[-1500:])
             else:job.state.enter('idle',end)
             finally:job.release();s.log.add(end,True);s.ended=time.monotonic();s.events.put((job,end));rep and rep.finish(end)
         s.thread=threading.Thread(target=work,daemon=True);s.thread.start()

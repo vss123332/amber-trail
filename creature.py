@@ -50,6 +50,7 @@ def glow(im,x,y,far=130):
 Kind=collections.namedtuple('Kind','high reach pace seen note')
 KINDS={'Mondo Chick':Kind(4.5,3.9,5.,True,'Boss of Mountain Top Field, stays for up to 15 minutes'),'Spider':Kind(1.6,2.6,4.5,True,'Glows red before it strikes'),'Scorpion':Kind(1.4,2.6,4.5,True,'Rose Field'),'Mantis':Kind(1.4,2.4,4.5,True,'Pine Tree Forest and Pineapple Patch'),'Werewolf':Kind(1.8,2.8,5.,True,'Fast'),
  'Rhino Beetle':Kind(1.2,2.1,4.,True,'Slow'),'Ladybug':Kind(1.2,2.1,4.,True,'Slow'),'Vicious Bee':Kind(1.6,3.2,5.,True,'Also strikes with thorns out of the ground, which are not recognised'),
+ 'Snowbear':Kind(3.5,5.,4.,False,'Beesmas boss. Throws snowballs from afar, which are not recognised'),
  'Tunnel Bear':Kind(3.,3.6,5.,False,'Tunnel'),'King Beetle':Kind(2.5,3.6,5.,False,'Lair'),'Coconut Crab':Kind(4.,4.5,4.5,False,'Coconut Field'),'Stump Snail':Kind(3.,3.6,2.,False,'Stump Field')}
 OTHER=Kind(1.6,2.8,5.,False,'No profile: kept at a careful distance')
 _names=dict(np.load(Path(__file__).resolve().parent/'creatures.npz'))

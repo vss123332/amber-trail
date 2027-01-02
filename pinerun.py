@@ -5,7 +5,7 @@ from contextlib import contextmanager
 from ctypes import wintypes as w
 from pathlib import Path
 import cv2 as cv,numpy as np
-import atlas,beesmas,booster,creature,feat,fields,hotbar,nn,patterns,quests,screen as display,states
+import atlas,beesmas,booster,buffs,creature,feat,fields,flight,hotbar,nn,patterns,quests,rejoin,screen as display,states,tokens
 from PIL import Image
 class _Clock:
     """The time as the macro counts it: a pause takes none of it, so that no limit, flight or cooldown runs out meanwhile."""
@@ -28,6 +28,8 @@ class Astray(Lost):
     def __init__(s,field):super().__init__(f'Landed in {quests.NAMES[field]}');s.field=field
 class Fell(Lost):
     """The character died and stands at the hive."""
+class Offline(Exception):
+    """Roblox shows its Disconnected box, or the game loads another server. Not a Lost: nothing in the game can help, so it goes straight to run()."""
 AWAY=900          # seconds a field is left alone after a death there: the Mondo Chick on Mountain Top stays for up to 15 minutes
 # fields reached over the snow from Pine Tree Forest: {name: (the field before it, None for the forest, where to leave that one, which way, how many tiles, and the same for the way back)}
 STEPS={'pumpkin':(None,(1.,13.),'D',14,(26.,7.),'A',14),'cactus':('pumpkin',(16.,2.),'S',7,(18.,15.5),'W',7)}
@@ -51,13 +53,29 @@ ME=float(ground(320,180)[1])
 def screen(east,north,a,b):
     """Pixel in an a x b game window of a spot on the ground, in tiles from the player. The reverse of ground()."""
     z=north+ME;d=HEIGHT*SIN+z*COS;k=a/640;return a/2+k*F*east/d,b/2-k*F*(z*SIN-HEIGHT*COS)/d
+def in_view(east,north,wide=1.,window=None):
+    """Whether the token finder sees this spot: it looks at the middle 800 x 600 of a view 1280 wide."""
+    if north<-ME-3:return False
+    x,y=screen(east,north,W,H);x,y=(x-320)/wide,(y-180)/wide;return abs(x)<190 and abs(y)<140 and not (window and on_hud(window[0]/2+x*window[1]/H,window[1]/2+y*window[1]/H,*window[:2]))
 S,SPAN=10,24
 _g=(np.arange(2*SPAN*S)+.5)/S-SPAN
 _X,_Z=np.meshgrid(_g,ME-_g);_d=HEIGHT*SIN+_Z*COS
 _mx=(320+F*_X/_d).astype('float32');_my=(180-F*(_Z*SIN-HEIGHT*COS)/_d).astype('float32')
 def flat(im):return cv.remap(im,_mx,_my,cv.INTER_LINEAR,borderValue=0)
-_hud=np.full((H,W),255,'uint8');_hud[322:,252:400]=0;_hud[:18,238:402]=0;_hud[:44,:125]=0;_hud[148:200,595:]=0
-_seen=(flat(_hud)>200).astype('float32')
+def _cover(w,h):
+    """Which part of the ground a 640x360 view really shows: the game's own display keeps its size in pixels, so it covers more of a small window."""
+    k=H/h;m=np.full((H,W),255,'uint8');X=lambda x:int(np.clip(round(W/2+(x-w/2)*k),0,W));Y=lambda y:int(np.clip(round(y*k),0,H))
+    rects=[(w/2-272,h-152,w/2+320,h),(w/2-328,0,w/2+328,72),(0,0,500 if h>1200 else 620,176 if h>1200 else 158),(w-180,h/2-128,w,h/2+80)]
+    if h<=1200:rects+=[(w/2+250,h-108,w/2+385,h),(w-370,h-122,w,h),(w/2-250,h-152,w/2-210,h),(w-80,70,w,130)]          # the round badges, the messages and the help button: small in a large window, not in this one
+    for x0,y0,x1,y1 in rects:m[Y(y0):Y(y1),X(x0):X(x1)]=0
+    return m
+_covers={};_seen=None
+def window(w,h):
+    """Tell the size of the game window. Everything that compares the ground leaves out the display accordingly."""
+    global _hud,_seen
+    if (w,h) not in _covers:m=_cover(w,h);_covers[w,h]=m,(flat(m)>200).astype('float32')
+    _hud,_seen=_covers[w,h]
+window(2560,1440)
 _py,_px=np.mgrid[-52:53,-52:53];_pr=np.hypot(_px,_py)
 _pads=[[(k/k.sum()).astype('float32') for k in (_pr<R-3,(_pr>R+1)&(_pr<R+4),(_pr>R+8)&(_pr<R+13)&(_px<8))] for R in (24,27,30,33)]
 def blue_pad(im,ground=True,reach=None,band=None):
@@ -171,18 +189,24 @@ def bed(im):
         on=a.sum(0)>.4*np.maximum(np.percentile(a.sum(0)[a.any(0)],80),1);w=np.flatnonzero(on);e=int(w[-1] if step>0 else w[0]);rows=a[:,max(0,min(e-20*step,e)):max(e-20*step,e)+1].any(1)
         z=e+18*step;out.append((e-mid)*step/S if 0<=z<len(on) and ok[rows,z].mean()>.7 else None)          # the ground behind the edge has to be in view too
     return tuple(out)
+def inward(rim,near=6.):
+    """The keys that lead away from the sides of the flower bed that are close, for bed()'s (east, west, north, south). Both sides of a pair close says nothing."""
+    if rim is None:return ''
+    e,w_,n,s_=(99. if v is None else v for v in rim);return ('D' if w_<near<=e else 'A' if e<near<=w_ else '')+('S' if n<near<=s_ else 'W' if s_<near<=n else '')
 def open_ground(right,bottom):
     """The same spot, moved out from under the big tree in the north-west: it hides the character and pushes the camera in."""
     return (min(right,10.5),bottom) if bottom>17.5 else (right,bottom)
 
 # ---- token finder
 _net={k:v.astype('float32') if v.dtype.kind=='f' else v for k,v in np.load(here/'tokens.npz').items()}
-_GROUP={'Beamstorm':'Other','Impale':'Other','Smile':'Other'};_names=[str(n) for n in _net['names']]
-KINDS=('Token Link','Boost','Focus','Haste','Baby Love','Melody','Inspire','Item','Mark','Bomb','Scratch','Rage','Festive','Honey','Other')          # most wanted first
-_into=np.array([KINDS.index(_GROUP.get(n,n)) for n in _names])
-def find_tokens(big,least=.35):
-    """Returns [(score, east, north, x, y, kinds)] in tiles relative to the player; x,y are 640x480 view pixels, kinds how likely each of KINDS is.
-    The finder looks for round things, a second look at each of them drops numbers, bees and signs."""
+_nets=[{k:_net[k][i] for k in 'mu sd a b c d e f'.split()} for i in range(len(_net['a']))];KINDS=tokens.ORDER;NAMES=tuple(str(n) for n in _net['names'])
+group=tokens.group
+def on_hud(x,y,w,h):
+    """Whether the game's own display lies over this pixel of a window w x h. It keeps its size in pixels, so in a small window it covers much of the field."""
+    m=abs(x-w/2);return y<62 and m<310 or y<104 and x<38*buffs.MOST or y<160 and x<350 or y>h-112 and m<272 or y>h-145 and -285<x-w/2<-215 or y>h-104 and w/2+255<x or y>h-130 and x>w-370
+def find_tokens(big,least=.35,raw=None):
+    """Returns [(score, east, north, x, y, kinds)] in tiles relative to the player; x,y are 640x480 view pixels, kinds how likely each of NAMES is: all low while the coin shows its edge.
+    The finder looks for round things, a second look at each of them drops numbers, bees and signs. raw: (width, height, how much wider the view is) of the real window, to leave out the game's display."""
     hh,ww=big.shape[:2];k=ww/1280
     view=cv.resize(big[round(hh/2-300*k):round(hh/2+300*k),round(ww/2-400*k):round(ww/2+400*k)],(640,480),interpolation=cv.INTER_AREA)
     finder.setInput(cv.dnn.blobFromImage(view,1/255));o=finder.forward()[0]
@@ -190,15 +214,16 @@ def find_tokens(big,least=.35):
     for gy,gx in sorted(zip(*np.where(peak)),key=lambda q:-p[q])[:40]:
         x,y=gx*8+4+8*o[1,gy,gx],gy*8+4+8*o[2,gy,gx]
         if not any(math.dist((x,y),q[1:])<15 for q in spots):spots.append((float(p[gy,gx]),float(x),float(y)))
+    if raw:k0=raw[1]/hh/raw[2];spots=[q for q in spots if not on_hud(raw[0]/2+(q[1]-320)*1.25*k*k0,raw[1]/2+(q[2]-240)*1.25*k*k0,*raw[:2])]
     if not spots:return [],view
     b=22*k;cuts=[]
     for _,x,y in spots:
         X,Y=ww/2+(x-320)*1.25*k,hh/2+(y-240)*1.25*k;cuts.append(cv.warpAffine(big,np.float32([[1/k,0,21.5-X/k],[0,1/k,21.5-Y/k]]),(44,44),flags=cv.INTER_AREA if k<=1 else cv.INTER_LINEAR) if k<=1.05 else cv.resize(cv.getRectSubPix(big,(round(2*b),round(2*b)),(X,Y)),(44,44),interpolation=cv.INTER_AREA))
-    out=[]
-    for (score,x,y),q in zip(spots,nn.run(_net,feat.feats(cuts))):
-        real=1-float(q[-1])
-        if real<.5:continue
-        X,Z=ground(320+(x-320)*.625,180+(y-240)*.625);kinds=np.bincount(_into,q[:-1],len(KINDS));out.append((real*min(1.,score+.4),float(X),float(Z)-ME,x,y,kinds/kinds.sum()))
+    out=[];feats=feat.feats(cuts);find_tokens.cuts={(x,y):c for (_,x,y),c in zip(spots,cuts)}
+    for (score,x,y),q in zip(spots,sum(nn.run(w,feats) for w in _nets)/len(_nets)):
+        real=float(q[:-2].sum())          # the last two: signs of the Marks that stand in the field, and everything else
+        if real<.22:continue          # below a half it may only go on with a token that is known already, see tokens.Memory
+        X,Z=ground(320+(x-320)*.625,180+(y-240)*.625);out.append((real*min(1.,score+.4),float(X),float(Z)-ME,x,y,q[:len(NAMES)]))
     return sorted(out,key=lambda q:-q[0]),view
 
 # ---- gauge
@@ -228,7 +253,7 @@ class Pine:
         # slots: dicts with key '1'-'7', when 'arrive', 'field' or 'hive', every (seconds) and picture (66x66 RGB)
         s.slots=[dict(q,next=0,note='') for q in slots];s.stage='';s.level=0.;s.glider=glider
         s.path=patterns.route(pattern or patterns.BUILTIN['Middle loop']);s.reach=reach;s.zone=s.EDGE if pattern else s.ZONE
-        s.held=set();s.gone=[];s.since=0.;s.mouse=False;s.tokens=0;s.had=0.;s.clue=None;s.cycles=0;s.lost=0;s.bags=0;s.pos=Position();s.view=None;s.view_at=0.;s.pace=speed*1.1/4;s.hand=None;s.touched=0.;s.turning=0;s.turned=False;s.sight=None;s.landed=False;s.enough=False;s.owned=False;s.home=None;s.slot=None;s.votes=[0]*6;s.wide=1.;s.raw=None;s.events=();s.diary=None;s.got=0;s.sized=0.;s.still=(0.,(0.,0.),0);s.dims=None;s.name='Pine Tree Forest';s.mid=patterns.MIDDLE;s.quests=False;s.givers=tuple(quests.GIVERS.values());s.handed=0;s.later={};s.missed={};s.tasks=[];s.skip=();s.order=KINDS;s.unwanted=();s.n=0;s.dots=None;s.frozen=False;s.astray=None;s.asked=();s.trip=None;s.records=None;s.off=();s.dodge=True;s.guard=creature.Guard(s.log,lambda im:[q[5] for q in quests.recognise([im])])
+        s.held=set();s.gone=[];s.since=0.;s.mouse=False;s.tokens=0;s.had=0.;s.clue=None;s.cycles=0;s.lost=0;s.bags=0;s.pos=Position();s.view=None;s.view_at=0.;s.pace=speed*1.1/4;s.hand=None;s.touched=0.;s.turning=0;s.turned=False;s.sight=None;s.landed=False;s.enough=False;s.owned=False;s.home=None;s.slot=None;s.votes=[0]*6;s.wide=1.;s.raw=None;s.events=();s.diary=None;s.got=0;s.sized=0.;s.still=(0.,(0.,0.),0);s.dims=None;s.name='Pine Tree Forest';s.mid=patterns.MIDDLE;s.quests=False;s.givers=tuple(quests.GIVERS.values());s.handed=0;s.later={};s.missed={};s.tasks=[];s.skip=();s.order=KINDS;s.ranked=True;s.unwanted=();s.memory=tokens.Memory(NAMES);s.buffs=buffs.Watch();s.dots=None;s.frozen=False;s.astray=None;s.asked=();s.trip=None;s.records=None;s.off=();s.dodge=True;s.rejoins=False;s.cuts=collections.deque(maxlen=rejoin.MOST);s.flight=flight.Recorder();s.guard=creature.Guard(s.log,lambda im:[q[5] for q in quests.recognise([im])])
     farm=None          # the field to work in, None for Pine Tree Forest. The window may change it during a run
     def check(s):
         """Called all the time: raises when the run has to stop, or when the present state takes far too long."""
@@ -237,7 +262,7 @@ class Pine:
     def enter(s,stage,state,why=''):s.stage=stage;s.state.enter(state,why)
     def fault(s,ex,then=''):
         """Remember a problem for the console and the AI Vision page."""
-        s.faults.append((_time.time(),s.state.key,f'{ex}'));s.trouble(f'{states.name(s.state.key)}: {ex}'+(f'. {then}' if then else ''))
+        s.faults.append((_time.time(),s.state.key,f'{ex}'));s.flight.keep(s,f'{ex}',then);s.trouble(f'{states.name(s.state.key)}: {ex}'+(f'. {then}' if then else ''))
     # pause
     def paused(s):return time.paused() if hasattr(time,'paused') else 0.
     def grounded(s):return time.monotonic()>s.air          # not in the middle of a flight or a jump
@@ -318,7 +343,9 @@ class Pine:
         return pt.x,pt.y,r.right,r.bottom
     def shot(s):
         s.check();im=display.grab(*s.area());s.check();s.raw=im
-        if cut_off(im):raise app().Finished('Stopped because the game was disconnected. Press Reconnect in Roblox, then start again')
+        if cut_off(im):raise Offline if s.rejoins else app().Finished('Stopped because the game was disconnected. Press Reconnect in Roblox, then start again')
+        if loading(im):raise Offline          # moved to another server without a box, as after an update of the game
+        window(im.shape[1],im.shape[0]);s.flight.see(s,im)
         dots=im[::24,::24].copy();s.frozen=s.dots is not None and np.array_equal(s.dots,dots);s.dots=dots
         return closer(cut(im),s.wide)
     def thaw(s,most=40):
@@ -394,7 +421,8 @@ class Pine:
             for _ in range(16):
                 if s.prompt('hive'):return
                 s.wait(.5)
-            if n and not s.owned and s.claim():return          # just joined: there is no hive to return to yet. The first reset can get lost while the game comes to the front
+            s.shot()          # the keys of a reset do nothing behind the Disconnected box
+            if n and s.claim():return          # just joined, or moved to another server unseen: there is no hive to return to yet. The first reset can get lost while the game comes to the front
         raise Lost('Hive prompt not found after respawn')
     def overhead(s):
         s.thaw()
@@ -727,9 +755,9 @@ class Pine:
                     rest=None if 'kill' in task else max(t['need']-t['done'] for q in log if q['title'] not in s.skip for t in quests.left(q) if t is task or t.get('field')==what and 'goo' not in t)
                     s.errand(what,job[2],rest);went=None if 'kill' in task else (what,(job[5],task.get('field'),task['need']),task['done'])
             except Fell as ex:
-                s.release();s.later[what]=time.time()+AWAY;s.lost+=1;s.say(f'Quest: {ex}. Leaving that field alone for {AWAY//60} minutes');s.come_home()
+                s.release();s.flight.keep(s,f'{ex}','That field is left alone for 15 minutes');s.later[what]=time.time()+AWAY;s.lost+=1;s.say(f'Quest: {ex}. Leaving that field alone for {AWAY//60} minutes');s.come_home()
             except Lost as ex:
-                s.release();k=what if kind=='field' else 'visit '+what;s.missed[k]=n=s.missed.get(k,0)%3+1;s.later[k]=time.time()+(1800 if n==3 else 0);s.lost+=1;s.say(f'Quest: {ex}. Trying this one again '+('in 30 minutes' if n==3 else 'now'))          # a flight lands a little differently every time
+                s.release();s.flight.keep(s,f'{ex}','It goes home and tries this quest again');k=what if kind=='field' else 'visit '+what;s.missed[k]=n=s.missed.get(k,0)%3+1;s.later[k]=time.time()+(1800 if n==3 else 0);s.lost+=1;s.say(f'Quest: {ex}. Trying this one again '+('in 30 minutes' if n==3 else 'now'))          # a flight lands a little differently every time
                 s.come_home()
             s.honey()
     LIFT=.14          # seconds from pressing E to leaving the ground, when the game runs smoothly
@@ -917,8 +945,8 @@ class Pine:
             s.wait(.5);strip=app().hud(s.h);level=bag(strip[:124,248:]);now=time.monotonic()
             # "Make Honey" is only shown while not converting, so E never cancels a running conversion.
             if s.prompt('honey',strip) and now-pressed>4:s.log('Pressing Make Honey');s.tap('E',hold=.1);pressed=now;s.wait(.3);s.use('hive');continue
-            if now-since>150:raise Lost('Honey conversion stalled')
-            if level is None:continue
+            if now-since>150:s.shot();raise Lost('Honey conversion stalled')
+            if level is None:s.shot();continue          # no backpack to be seen: disconnected?
             if int(level*20)!=int(s.level*20):s.log(f'Converting pollen, backpack {level*100:.0f}%')
             s.level,s.read=level,_time.monotonic()
             clear=clear+1 if level<.01 else 0
@@ -969,7 +997,7 @@ class Pine:
         s.sized=time.monotonic();small=cv.resize(cut(s.raw),(W,H),interpolation=cv.INTER_AREA);best=None;was=s.wide
         for k in WIDE:
             r=fields.near(closer(small,k),s.field_key(),right,bottom,4.)
-            if r and (best is None or r[0]>best[0]+(.03 if best[3]==was else 0)):best=(*r,k)
+            if r and (best is None or r[0]>best[0]+(.1 if best[3]==1 else .03 if best[3]==was else 0)):best=(*r,k)          # a wrong width spoils every distance from there on: the normal one, which is tried first, only gives way to a clear lead
         if best and best[3]!=was:s.wide=best[3];s.view=None;s.log(f'The field of view changed: {s.wide:g} times the normal width')
         return best
     def push(s,keys):
@@ -985,7 +1013,7 @@ class Pine:
         z=(1.,s.dims[0]-1.,1.,s.dims[1]-1.) if s.dims else (*s.EDGE[:3],17.5);return s.guard.steer(keys,(s.pos.right,s.pos.bottom),s.pace,z,time.monotonic(),goal)          # without the north-west of the forest, where the big tree hides everything
     def gather(s,limit=None):
         s.enter('field','gather',f'the field is confirmed: {s.name}'+(f', {s.known.sure*100:.0f}%' if s.known else ''));s.say('Gathering');s.turned=False;s.clue=None;s.had=0.;s.grip(True);farm=s.farm
-        memo=[];way=min(range(len(s.path)),key=lambda i:math.dist(s.path[i],(s.pos.right,s.pos.bottom)));goal=None;full=0;gauge_at=0;placed=False;began=time.monotonic();level=None;waypoint_since=began;last=began;told=None;where=began;idle=(began,-1.,s.tokens);dry=0;threads=s.care['threads'];s.guard.tracks=[];s.guard.state='clear';fought=s.guard.dodges,s.guard.hits
+        mem=s.memory;mem.clear();way=min(range(len(s.path)),key=lambda i:math.dist(s.path[i],(s.pos.right,s.pos.bottom)));goal=None;full=0;gauge_at=0;placed=False;began=time.monotonic();level=None;waypoint_since=began;last=began;told=None;where=began;idle=(began,-1.,s.tokens);dry=0;threads=s.care['threads'];s.guard.tracks=[];s.guard.state='clear';fought=s.guard.dodges,s.guard.hits
         try:
             while True:
                 if s.care['threads'] and s.care['threads']!=threads:threads=s.care['threads'];cv.setNumThreads(threads)          # chosen during the run
@@ -993,11 +1021,11 @@ class Pine:
                 if spare>0:time.sleep(min(.4,spare))
                 big=s.shot();now=time.monotonic();dt=min(.4,now-last);last=now
                 s.grip()
-                if s.turned:s.log('The camera was moved, lining it up again');s.realign();memo=[];goal=None;last=waypoint_since=time.monotonic();continue
+                if s.turned:s.log('The camera was moved, lining it up again');s.realign();mem.clear();goal=None;last=waypoint_since=time.monotonic();continue
                 sure=s.track(big)
                 if s.dodge and s.raw is not None:s.guard.look(cut(s.raw),(s.pos.right,s.pos.bottom),now,s.wide,s.field_key())
                 away=now-s.pos.seen
-                if away>(2.5 if not s.guard.tracks else 6):s.log('Place unknown, comparing the view with the map');s.realign();memo=[];goal=None;last=waypoint_since=time.monotonic();continue
+                if away>(2.5 if not s.guard.tracks else 6):s.log('Place unknown, comparing the view with the map');s.realign();mem.clear();goal=None;last=waypoint_since=time.monotonic();continue
                 if away>1:s.clue=s.corner() if s.clue is None else s.clue;s.steer(s.push(s.around(heading(s.pos.right-s.mid[0],s.mid[1]-s.pos.bottom))));continue          # something hides the view: on to the middle, which is open
                 s.clue=None
                 if now>where:where=now+5;s.log(f'Position: {s.pos.right:.1f} tiles from the east edge, {s.pos.bottom:.1f} from the south edge')
@@ -1007,46 +1035,30 @@ class Pine:
                     if s.farm!=farm:return 'Another field was chosen'
                     if level is not None and abs(level-idle[1])>.004 or s.tokens!=idle[2] or level is None:idle=now,level if level is not None else idle[1],s.tokens;dry=0
                     elif now-idle[0]>150:          # neither pollen nor tokens: whatever the reason, going on like this is useless
-                        s.fault('No pollen for a while','Looking where it is');s.realign();idle=time.monotonic(),level,s.tokens;dry+=1;memo=[];goal=None;last=waypoint_since=time.monotonic()
+                        s.fault('No pollen for a while','Looking where it is');s.realign();idle=time.monotonic(),level,s.tokens;dry+=1;mem.clear();goal=None;last=waypoint_since=time.monotonic()
                         if dry>=2:return 'No pollen came in here'
                         continue
                     if now-began>600 and s.diary and s.diary.due(s.events if farm else s.asked):return 'Time for a Beesmas stop'          # where tokens turn the pollen into honey, the bag may never get full
                 if limit and now-began>limit:return 'Time limit'
-                found,view=find_tokens(big)
-                # remember tokens in field coordinates so they survive being hidden for a moment
-                here=(s.pos.right,s.pos.bottom)
-                for t in memo:t['hit']=False;t['looks']+=1
-                for score,e,n,vx,vy,kinds in found:
-                    if math.hypot(e,n)<.9:continue
-                    r,q=here[0]-e,here[1]+n
-                    if not (s.zone[0]-1<r<s.zone[1]+1 and s.zone[2]-.7<q<s.zone[3]+1) or s.open(r,q)[0]<r-1:continue
-                    m=min((t for t in memo if not t['hit']),key=lambda t:math.dist((r,q),(t['r'],t['q'])),default=None)
-                    if m and math.dist((r,q),(m['r'],m['q']))<.75:
-                        w=1/min(8,m['n']+1);m.update(r=m['r']+w*(r-m['r']),q=m['q']+w*(q-m['q']),seen=now,n=m['n']+1,score=max(score,m['score']*.97),hit=True,kinds=m['kinds']+score*kinds)          # a token lies still: the average of all looks is its place
-                    else:s.n+=1;memo.append(dict(id=s.n,r=r,q=q,seen=now,n=1,looks=1,score=score,done=0,ban=0,hit=True,kinds=score*kinds))
-                keep=[]
-                for t in memo:
-                    d=math.dist((t['r'],t['q']),here);real=t['n']>=2 and t['n']>=.4*t['looks']
-                    if d<.95 and not t['done']:t['done']=now;t['real']=real
-                    if t['done']:
-                        # reached: gone means collected, still there means it was never a token
-                        if t['hit'] and d>1.1 and now-t['done']>.8:t.update(done=0,ban=now+6,n=0,looks=0);keep.append(t)
-                        elif now-t['done']<1:keep.append(t)
-                        else:
-                            s.tokens+=t['real']
-                            if t['real']:s.log(f'Token {s.tokens} reached')
-                    elif now-t['seen']<(1.3 if real else .45):keep.append(t)          # flashes and other players hide a token for a moment
-                memo=keep
-                for t in memo:t['kind']=KINDS[int(np.argmax(t['kinds']))]
-                live=[t for t in memo if t['ban']<now and not t['done'] and t['n']>=2 and t['n']>=.4*t['looks'] and t['kind'] not in s.unwanted and not s.guard.unsafe((t['r'],t['q']),now)]
-                def worth(t):
-                    d=math.dist((t['r'],t['q']),(s.pos.right,s.pos.bottom))
-                    friends=sum(1 for o in live if o is not t and math.dist((t['r'],t['q']),(o['r'],o['q']))<3.5)
-                    rank=s.order.index(t['kind']) if t['kind'] in s.order else len(s.order)
-                    return (rank>0 or t['n']<3,-t['score']*(1+.35*min(4,friends)+(.8 if t is goal else 0))*(1.6-rank/len(s.order))/(d+1.2))          # the first of the list always goes first
+                window=(s.raw.shape[1],s.raw.shape[0],s.wide) if s.raw is not None else None;found,view=find_tokens(big,raw=window)
+                # remembered in field coordinates, so they survive being hidden for a moment
+                here=(s.pos.right,s.pos.bottom);kept=[]
+                for f in found:
+                    r,q=here[0]-f[1],here[1]+f[2]
+                    if s.zone[0]-1<r<s.zone[1]+1 and s.zone[2]-.7<q<s.zone[3]+1 and s.open(r,q)[0]>=r-1:kept.append(f)
+                if s.raw is not None:mem.given(s.buffs.look(s.raw,now))
+                for t in mem.look(kept,here,now,lambda r,q:in_view(here[0]-r,q-here[1],s.wide,window)):
+                    if t['state'] in('confirmed','possible'):s.tokens+=1;s.log(f"{t['kind']} #{t['id']} "+('collected' if t['state']=='confirmed' else 'possibly collected')+f", {s.tokens} tokens")
+                for t in mem.items:          # the look at which its picture was clearest
+                    if t['hit'] and (c:=getattr(find_tokens,'cuts',{}).get(t.get('at'))) is not None and t['clarity']>t.get('best_pic',0):t.update(pic=c,best_pic=t['clarity'])
+                live=[t for t in mem.ready(now) if group(t['kind']) not in s.unwanted and t['kind'] not in s.unwanted and not s.guard.unsafe((t['r'],t['q']),now)]
                 if s.reach is not None:live=[t for t in live if s.reach and math.dist((t['r'],t['q']),s.path[way])<=s.reach]
-                goal=min(live,key=worth,default=None)
-                if goal and (told is None or goal['id']!=told['id']):s.log(f"{goal['kind']} seen, {math.dist((goal['r'],goal['q']),here):.1f} tiles away")
+                full_of={n:v[0] for n,v in s.buffs.sure.items()}
+                for _ in range(4):          # the best one that can still be reached
+                    goal=tokens.choose(live,here,s.pace,s.order if s.ranked else None,told and told['id'],group,full_of,level or 0.)
+                    if goal is None or mem.chase(goal,now,here,s.pace):break
+                    s.log(f"{goal['kind']} #{goal['id']} does not get closer, leaving it");live=[t for t in live if t is not goal]
+                if goal and (told is None or goal['id']!=told['id']):s.log(f"{goal['kind']} #{goal['id']} seen, {math.dist((goal['r'],goal['q']),here):.1f} tiles away")
                 told=goal
                 if goal:tr,tq=goal['r'],goal['q'];waypoint_since=now
                 else:
@@ -1059,8 +1071,8 @@ class Pine:
                 if placed:s.use('arrive');s.use('field')
                 tr=min(s.zone[1],max(s.zone[0],tr));tq=min(s.zone[3],max(s.zone[2],tq));tr,tq=s.open(tr,tq)
                 keys=s.push(s.around(heading(s.pos.right-tr,tq-s.pos.bottom),(tr,tq)));s.steer(keys)
-                s.sight=dict(at=now+getattr(time,'lost',0.),spot=(s.pos.right,s.pos.bottom),keys=keys,pace=s.pace,items=[(t['id'],t['r'],t['q'],t['kind']) for t in live],goal=goal and goal['id'],point=s.path[way],wide=s.wide,**s.guard.shown(now))          # for the markers on the screen
-                s.debug(big,view,found,memo,goal,level)
+                s.sight=dict(at=now+getattr(time,'lost',0.),spot=(s.pos.right,s.pos.bottom),keys=keys,pace=s.pace,items=[(t['id'],t['r'],t['q'],t['kind']) for t in live],tokens=[(t['id'],t['r'],t['q'],t['kind'],t['sure'],t['state'],group(t['kind']) in s.order[:3]) for t in mem.items if t['n']>1],ended=[(t['id'],t['r'],t['q'],t['kind'],t['state'],now-t['end']) for t in mem.ended if now-t['end']<1],goal=goal and goal['id'],point=s.path[way],wide=s.wide,**s.guard.shown(now))          # for the markers on the screen
+                s.debug(big,view,found,mem.items,goal,level)
         finally:
             s.release();s.sight=None;d,h=s.guard.dodges-fought[0],s.guard.hits-fought[1]
             if d or h:s.log(f'Creatures: stepped aside {d} times, hit {h} times')
@@ -1142,8 +1154,9 @@ class Pine:
             if k not in STEPS:raise Astray(k)
             s.say(f'Landed in {quests.NAMES[k]}, walking over');s.back(k);return seen()
         if other():return True
-        for _ in range(6 if s.stage=='field' else 0):          # still in the field: a coloured flash hides everything for about ten seconds, and walking then leads out of it
-            s.wait(2)
+        for _ in range(8 if s.stage=='field' else 0):          # still in the field: where the rim of the flower bed is near, walk away from it, towards the middle. Otherwise wait: a coloured flash hides everything for about ten seconds
+            if keys:=inward(bed(cv.resize(s.shot(),(W,H),interpolation=cv.INTER_AREA))):s.log('The rim of the field is close, walking to its middle');s.go(keys,6)
+            else:s.wait(2)
             if seen():return True
         s.log('Nothing to go by here, walking out')
         for n,d in enumerate('DSAW'*3 if walk else 'WDSA'):          # each way until something stops it, so a corner cannot hold the character. With an empty bag only a short look: a new flight is quicker
@@ -1207,8 +1220,47 @@ class Pine:
                 except Astray as ex:s.astray=ex.field;s.landed=False
                 except Lost:pass          # the pad of the blue cannon came into view: the next try starts there
                 s.say(f'{why}. Trying again, the bag still has pollen')
-        s.bags+=1;s.say(f'{why}. Resetting, the pollen in this bag is lost');s.respawn()
+        s.say(f'{why}. Looking for a free hive, in case this is another server')
+        try:
+            if s.claim():s.settle(None);return
+        except Lost:s.release()
+        s.flight.keep(s,f'{why}','The bag was lost in a reset');s.bags+=1;s.say(f'{why}. Resetting, the pollen in this bag is lost');s.respawn()
+    def rejoin(s):
+        """Behind the Disconnected box: press Reconnect when that is right, and wait for the game. Ends as a stop when it is not, or does not work."""
+        s.enter('hive','reconnect','Roblox closed the connection');s.release();now=time.monotonic();s.cuts.append(now);s.lost+=1;s.flight.keep(s,'The game was disconnected','It goes back into the game and takes a hive');stop=lambda why:app().Finished(f'Stopped because the game was disconnected: {why}')
+        if len(s.cuts)==rejoin.MOST and now-s.cuts[0]<3600:raise stop(f'{rejoin.MOST} times within an hour')
+        for n,pause in enumerate(rejoin.PAUSES,1):
+            s.say(f'The game was disconnected. Reconnecting in {pause} seconds (try {n} of {len(rejoin.PAUSES)})')
+            try:
+                s.wait(pause);im=display.grab(*s.area())
+                if cut_off(im):
+                    if not s.rejoins:raise stop('press Reconnect in Roblox, then start again')
+                    try:code,at,words=rejoin.read(im,quests.recognise)
+                    except (RuntimeError,OSError,subprocess.SubprocessError):raise stop('its message could not be read') from None
+                    s.log(f'Roblox says: {words[:160]}');why=rejoin.refuse(code,at,words)
+                    if why:raise stop(why)
+                    s.log(f'Pressing Reconnect, because {rejoin.AGAIN[code]}');s.click(*at)
+                if not s.joined():s.log('Not back in the game yet');continue
+            except (Lost,OSError) as ex:s.log(f'{ex}');continue          # the window was moved or covered meanwhile
+            # another server: another hive, another spot, and the camera as the game starts it
+            s.settle(None);s.owned=False;s.astray=None;s.landed=False;s.wide=1.;s.view=s.hand=s.dots=s.known=None;s.turned=False;s.say('Back in the game');return
+        raise stop('it did not come back')
+    def joined(s,most=180):
+        """Wait until the backpack at the top of the game is there again, three looks in a row. False when the box comes back, or nothing comes."""
+        end=time.monotonic()+most;seen=0
+        while time.monotonic()<end:
+            s.wait(1)
+            if cut_off(display.grab(*s.area())):
+                if time.monotonic()>end-most+8:return False          # the old box takes a moment to go away
+                seen=0;continue
+            seen=seen+1 if s.gauge() is not None else 0
+            if seen==3:s.wait(3);return True
+        return False
     def run(s,once=False,limit=None):
+        while True:
+            try:return s.trips(once,limit)
+            except Offline:s.rejoin()
+    def trips(s,once,limit):
         lost=False;s.state.enter('start','Start was pressed');cv.setNumThreads(s.care['threads'] or cv.getNumThreads())
         for again in (True,False):
             try:
@@ -1249,6 +1301,9 @@ def straight(im):
     """Above 0 when the lines in a 960x540 view run along the screen edges, below 0 when they are diagonal. Hives and pads are square to each other."""
     g=cv.GaussianBlur(cv.cvtColor(im,cv.COLOR_RGB2GRAY),(0,0),1.5).astype('float32')[60:470,130:860];x,y=cv.Sobel(g,5,1,0),cv.Sobel(g,5,0,1)
     m=np.minimum(np.hypot(x,y),60);m[m<12]=0;return float((m*np.cos(4*np.arctan2(y,x))).sum()/max(m.sum(),1))
+def loading(im):
+    """The game's own blue page while it loads a server. It covers the whole window; in play this blue never fills more than a fiftieth of it."""
+    return bool((np.abs(im[::24,::24].astype('int16')-(34,87,167)).max(2)<9).mean()>.7)
 def cut_off(im):
     """Roblox's own Disconnected box: always the same grey and the same size in pixels, in the middle of the window, with a white button at the lower right."""
     y,x=im.shape[0]//2,im.shape[1]//2;box=im[y-68:y-42,x-180:x+180];return box.size>0 and box.std((0,1)).max()<3 and abs(box.mean((0,1))-(59,60,62)).max()<4 and im[y+76:y+96,x+18:x+40].min()>225

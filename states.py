@@ -16,13 +16,15 @@ STATES={
  'recover':('Recovering location',600,'something went wrong','the next trip begins','stops safely after 12 failures in a row'),
  'respawn':('Respawning',150,'an empty backpack makes a reset the quickest way','the hive is in reach','stops safely after 12 failures in a row'),
  'paused':('Paused',None,'Pause is pressed','Resume or Stop is pressed',''),
+ 'reconnect':('Reconnecting',None,'Roblox shows its Disconnected box','the game is back, or it may not reconnect','tries six times over about 20 minutes, then stops'),
  'error':('Error detected',None,'recovery failed','Start is pressed',''),
 }
 _any=set(STATES)-{'idle','start'}
 NEXT={'idle':{'start','error'},'start':_any|{'idle'},'locate':_any|{'idle','start'},'travel':{'locate','verify','gather','stop','recover','respawn','home','paused','error','idle'},'verify':{'locate','gather','travel','recover','home','respawn','paused','error','idle'},
  'gather':{'locate','full','home','travel','recover','respawn','paused','error','idle','stop'},'full':{'home','respawn','travel','recover','locate','paused','error','idle','stop'},'home':{'convert','locate','recover','respawn','travel','paused','error','idle','stop','verify'},
  'convert':{'travel','stop','recover','respawn','home','locate','paused','error','idle'},'stop':{'travel','home','respawn','recover','convert','locate','verify','gather','paused','error','idle'},'recover':_any|{'idle'},
- 'respawn':{'home','convert','travel','stop','recover','locate','paused','error','idle'},'paused':_any|{'idle','start'},'error':{'idle','start'}}
+ 'respawn':{'home','convert','travel','stop','recover','locate','paused','error','idle'},'paused':_any|{'idle','start'},'error':{'idle','start'},'reconnect':{'start','idle','error','paused'}}
+for _k in _any-{'error','reconnect'}|{'start'}:NEXT[_k]=NEXT[_k]|{'reconnect'}          # the connection can end at any moment
 def name(k):return STATES[k][0]
 class Machine:
     """Changed only by the macro's own thread; the window reads it and may ask for a pause."""

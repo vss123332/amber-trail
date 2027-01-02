@@ -8,7 +8,7 @@ def thin(rows):
     t=np.array([r[0] for r in rows]);n=min(POINTS,len(rows));at=np.linspace(t[0],t[-1],n);honey=np.interp(at,t,[r[1] for r in rows]);bag=np.interp(at,t,[r[2] for r in rows])
     return [[round(float(a-t[0]),1),int(h),round(float(b),3)] for a,h,b in zip(at,honey,bag)]
 def entry(stats,job,began,seconds,field,end=''):
-    return dict(began=int(began),seconds=int(seconds),field=field,honey=stats.earned if stats and stats.honey is not None else None,trips=job.cycles,tokens=job.tokens,bags=job.bags,lost=job.lost,end=end[:120],points=thin(stats.rows) if stats else [])
+    return dict(began=int(began),seconds=int(seconds),field=field,honey=stats.earned if stats and stats.honey is not None else None,trips=job.cycles,tokens=job.tokens,bags=job.bags,lost=job.lost,end=end[:120],kinds=job.memory.report() if getattr(job,'memory',None) is not None and job.memory.found else None,points=thin(stats.rows) if stats else [])
 def _sound(q):
     num=lambda v:isinstance(v,(int,float)) and not isinstance(v,bool)
     return isinstance(q,dict) and all(isinstance(q.get(k),int) for k in ('began','seconds')) and (q.get('honey') is None or num(q['honey'])) and all(num(q.get(k,0)) for k in ('trips','tokens','bags','lost')) and isinstance(q.get('points'),list) and all(isinstance(p,list) and len(p)==3 and all(map(num,p)) for p in q['points'])

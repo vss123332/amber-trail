@@ -4,13 +4,34 @@ What changed, and which problems it solved. Problems are described the way playe
 
 ## Open problems
 
-- **Red Field Booster.** In the last live test 0 of 3 trips arrived. 6.2.1 takes another way, which has only been tested in a simulation.
-- **A bag can still get lost.** 7 bags against 129 honey trips in 24 hours of runs with version 6.
+- **Red Field Booster.** In the last live test 0 of 3 trips arrived. Since 6.2.1 it takes another way, which has only been tested in a simulation.
+- **A bag can still get lost.** In the 8 hour run of 6.4.3 it was 2 bags against 66 honey trips.
+- **Some tokens are not tokens.** Pollen numbers and bees still get mistaken for one now and then, and the macro walks there for nothing.
+- **Impale, Summon Frog, Inflate Balloon and White Boost** were learned mostly from drawn icons, so their names are less reliable.
 - **Some fields are harder to recognise**: Strawberry and Rose often need several looks. Clover, Bamboo, Mushroom, Stump and Coconut cannot be farmed yet.
 - **Not tested on other screen sizes** than 2560 × 1440.
 - **No glider:** the walking route does not reach the field.
 - **Royal Jelly Dispenser, Stockings, Feast, Snow Machine, Samovar, Lid Art and Gummy Beacon:** routes from Natro Macro are in the code, but do not arrive yet.
 - **The way to the Blender** is not known yet, so there is no crafting.
+
+## 6.4.4
+
+This release contains everything from 6.3 and 6.4. Version 6.4.3 ran for 8 hours in the game: 66 honey trips, about 15,500 tokens (roughly half of them proven), 2 bags lost. Then the game moved the player to another server, and it could not find its hive. That is fixed in 6.4.4, tested with the recorded pictures and a simulation, not in the game yet.
+
+- **"It stopped with Hive prompt not found after respawn."** The game can move you to another server without a Disconnected box. The macro now notices its loading page, and takes a free hive there. It also looks for a free hive before it gives up a full bag.
+- **Knows tokens by name.** 32 kinds, learned from real pictures of the game. On recordings it never learned from, 92% of the names were right from one look, and 96% when it was sure.
+- **Every token is followed** from the first sight to the end: on the way, collected, or gone. Collected counts as *proven* only when a buff icon in the game shows it; everything else is *possibly collected*.
+- **Names over the game**, with a colour for each state: green known, gold top of your list, cyan going there, orange not sure, red out of reach.
+- **Tokens page**: your order or *Automatic*, a *Collected* page with numbers and graphs, and a *Book* of all kinds. Click a picture with a wrong name to teach it.
+- **"It keeps losing its place in the small window."** The masks for the game's own display were made for the full screen. In the first 5 minutes of gathering, 6.4.1 lost its place 4 times and 6.4.3 once.
+- **Discord reports** list the kinds of tokens.
+
+## 6.3.1
+
+- **Reconnects** after a lost connection, 20 idle minutes or a server shutdown, and takes a new hive. Never when you joined from another device, and never after a kick. Tested with simulated disconnects only.
+- **Keeps the last minute before a problem** as small pictures with a report. The 30 newest are kept, on your computer only.
+- **Polar Bear** was missed 3 times out of 3, because the flight ends too far north. It walks back to the fence now.
+- Snowbear is known as a creature to keep away from.
 
 ## 6.2.1
 

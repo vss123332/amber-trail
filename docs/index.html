@@ -137,14 +137,14 @@ footer{background:var(--leaf);color:#eef7f1;padding:40px max(5vw,18px);font-size
 
 <section class="band pine" id="does"><div class="in">
  <h2>The game, inside its own dashboard</h2>
- <p class="lead">Backpack, honey per hour, tokens and every step it takes, right under the game. New in version 6.2.</p>
+ <p class="lead">Backpack, honey per hour, tokens and every step it takes, right under the game.</p>
  <figure class="film shot"><img src="img/dashboard.jpg" width="1580" height="1440" alt="The dashboard during a real run: the game on top, below it backpack 74 percent, confidence 95 percent, 95.71 million honey per hour and 158 tokens, then the console">
  <figcaption>A real run in Pine Tree Forest, 1 January 2027. One player name is blurred. Your numbers depend on your bees and gear.</figcaption></figure>
  <ul class="does">
   <li><h3>Twelve fields</h3><p>Click one and it stays there, from Dandelion to Pepper Patch and Mountain Top.</p></li>
   <li><h3>Does your quests</h3><p>It reads the quest log, gathers what is missing and hands in to Polar, Brown, Black and Spirit Bear.</p></li>
   <li><h3>Knows where it is</h3><p>It compares the view with built-in maps, by day and by night, and tells you how sure it is.</p></li>
-  <li><h3>Your token order</h3><p>Fifteen kinds, sorted the way you like. Switch off what you don't want.</p></li>
+  <li><h3>Knows tokens by name</h3><p>32 kinds, each with its name over the game. Sort them your way, or let the macro decide.</p></li>
   <li><h3>Dodges creatures</h3><p>Mondo Chick comes closer? It steps aside while it gathers, then goes back to its pattern.</p></li>
   <li><h3>Leaves the game alone</h3><p>It only looks at the screen and uses mouse and keyboard. It never reads or changes the game's memory.</p></li>
  </ul>
@@ -186,7 +186,7 @@ footer{background:var(--leaf);color:#eef7f1;padding:40px max(5vw,18px);font-size
   <li><h3>Press F8</h3><p>The game moves into the dashboard, and the macro takes over mouse and keyboard.</p></li>
   <li><h3>Press F8 again</h3><p>That stops it. You can also stop it from Discord.</p></li>
  </ol>
- <div id="release"><p><b>One file for Windows 10 and 11, about 79 MB, version 6.2.1.</b> It is tested by few people, so watch the first trips. Tell us on GitHub what goes wrong.</p>
+ <div id="release"><p><b>One file for Windows 10 and 11, about 80 MB, version 6.4.4.</b> It is tested by few people, so watch the first trips. Tell us on GitHub what goes wrong.</p>
   <a class="go" href="https://github.com/vss123332/amber-trail/releases/latest/download/AmberTrail.exe">Download Amber Trail</a><a href="https://github.com/vss123332/amber-trail">Source code</a></div>
 </div></section>
 
@@ -195,7 +195,7 @@ footer{background:var(--leaf);color:#eef7f1;padding:40px max(5vw,18px);font-size
  <div class="limits">
   <div><h3>You need a glider or parachute</h3><p>The route for players who walk everywhere is not finished.</p></div>
   <div><h3>Tested at 2560 × 1440 only</h3><p>Other screen sizes may work, but nobody has checked them yet.</p></div>
-  <div><h3>It can still lose a bag</h3><p>In 24 hours of runs with version 6 it made 129 honey trips and lost 7 bags.</p></div>
+  <div><h3>It can still lose a bag</h3><p>In an 8 hour run of version 6.4.3 it made 66 honey trips and lost 2 bags.</p></div>
   <div><h3>The booster trip is experimental</h3><p>It did not reach the Red Field Booster in its last live test. The new route has not been walked in the game yet.</p></div>
   <div><h3>Macros can break the rules</h3><p>Roblox or the game may act against automation. You use it at your own risk.</p></div>
  </div>
@@ -233,7 +233,7 @@ const CMDS=[['See how it goes',[['/progress','Live view that updates itself for 
 $('cmds').innerHTML=CMDS.map(([h,q])=>`<div><h3>${h}</h3>${q.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</div>`).join('');
 
 /* the tour through the pages */
-const PAGES=[['Fields','fields','Click a field. The bag goes home first, then it moves there.'],['Quests','quests','Read from the quest log of the game. Each quest and each bear has its own switch.'],['Tokens','tokens','The highest kind on your list comes first.'],['AI Vision','vision','Stepping aside for Mondo Chick: red is seen, orange is estimated, green is the safe way.'],['Statistics','stats','Every session, measured from the honey counter on the screen.'],['Slots','slots','Your hotbar items, each with its own timing.'],['Look','look','Seven themes and three slot shapes.']];
+const PAGES=[['Fields','fields','Click a field. The bag goes home first, then it moves there.'],['Quests','quests','Read from the quest log of the game. Each quest and each bear has its own switch.'],['Tokens','tokens','The highest kind on your list comes first.'],['Collected','collected','Proven means that the game showed the buff. The rest only counts as possible.'],['Token book','book','Every kind it knows, and how often the name was right in a test.'],['AI Vision','vision','Stepping aside for Mondo Chick: red is seen, orange is estimated, green is the safe way.'],['Statistics','stats','Every session, measured from the honey counter on the screen.'],['Slots','slots','Your hotbar items, each with its own timing.'],['Look','look','Seven themes and three slot shapes.']];
 const turn=i=>{const[n,f,t]=PAGES[i];$('page').src=`img/${f}.png`;$('page').alt=`The ${n} page`;$('about').textContent=t;[...$('pages').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))};
 $('pages').innerHTML=PAGES.map(([n])=>`<button>${n}</button>`).join('');[...$('pages').children].forEach((b,i)=>b.addEventListener('click',()=>turn(i)));turn(0);
 

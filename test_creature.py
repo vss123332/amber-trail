@@ -55,8 +55,8 @@ class Meadow(p.Pine):
     def gauge(s,im=None):return .5
     grip=lambda s,first=False:None;use=lambda s,w:None;push=lambda s,k:k;release=lambda s:None;steer=lambda s,k:s.keys.append(k)
     def debug(s,big,view,found,memo,goal,level):s.aims.append(goal and goal['kind']);s.last_sight=dict(s.sight)
-im=L('foe_mt4_0104_9');old=p.find_tokens;hot=np.eye(len(p.KINDS))[1];p.find_tokens=lambda big:([(.9,1.4,3.4,0,0,hot)],None)
+im=L('foe_mt4_0104_9');old=p.find_tokens;hot=np.eye(len(p.NAMES))[p.NAMES.index('Token Link')];p.find_tokens=lambda big,raw=None:([(.9,1.4,3.4,0,0,hot)],None)
 j=Meadow();j.gather(.8);assert set(j.aims)=={None} and j.guard.state=='dodging' and all('W' not in q for q in j.keys[1:]) and j.last_sight['creatures'][0]['name']=='Mondo Chick',(j.aims,j.keys)
-j=Meadow(dodge=False);j.gather(.8);assert j.aims[-1]=='Boost' and 'W' in j.keys[-1];p.find_tokens=old
+j=Meadow(dodge=False);j.gather(.8);assert j.aims[-1]=='Token Link' and 'W' in j.keys[-1];p.find_tokens=old
 import vision;from PIL import Image;assert vision.threats(Image.new('RGB',(576,324)),dict(j.last_sight,spot=(9.,13.),creatures=Meadow.__init__ and G.shown(0.)['creatures'],escape=[(8.,12.)],guard='dodging')).size==(576,324)
 print('creature checks passed')

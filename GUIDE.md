@@ -1,4 +1,4 @@
-# Amber Trail 6.2.1
+# Amber Trail 6.4.4
 
 Close any older Amber Trail window first. All of them would react to F8.
 
@@ -32,7 +32,9 @@ Each trip: cannon and glider to the field, gather, fly home, make honey, repeat.
 - **Boosters** (experimental): the trip to the Red Field Booster: *For quests*, *Whenever ready* or *Never*. It may not arrive.
 - **Navigation**: the way to the booster step by step, with position and landmarks. Failed trips are kept with pictures in `%LOCALAPPDATA%\AmberTrail\navigation`.
 - **Quests**: *Read my quests* reads the quest log of the game. *Do my quests* puts quests before normal gathering. Every quest and every bear has a switch. Bears it visits: Polar, Brown, Black and Spirit Bear. Parts marked *by hand* are up to you.
-- **Tokens**: the order in which it goes for tokens, with a switch for each kind. *Free* collects tokens anywhere, *Near the line* leaves the pattern for at most 4 tiles, *Line only* ignores tokens. *Circles over the game* marks what it sees.
+- **Tokens, Order**: the order in which it goes for tokens, with a switch for each group. *My order* follows your list, *Automatic* decides by value, distance and the buffs you already have. *Free* collects tokens anywhere, *Near the line* leaves the pattern for at most 4 tiles, *Line only* ignores tokens. *Names over the game* shows each token with its name, how sure that is, and a colour: green known, gold top of your list, cyan going there, orange not sure, red out of reach.
+- **Tokens, Collected**: how many of each kind in this run. *Proven* means that a buff icon in the game showed it. Honey and items have no such sign, so they only ever count as *possibly collected*.
+- **Tokens, Book**: every kind, what it does and how well it is recognised. Wrong name under one of the last pictures? Choose the right kind on the left, then click the picture. It is saved in `%LOCALAPPDATA%\AmberTrail\tokens` and stays on your computer.
 - **Pattern**: pick a pattern, or draw a line on the field and save it. Patterns are small Python files (`pattern = [(east, north), ...]` in tiles from the middle), read as data and never executed.
 - **Slots**: *Scan hotbar* reads your seven items from the game. Choose per slot: off, on arrival, every so often in the field, or at the hive. Before each press the macro checks that the same item is still there. Slots use up your items.
 - **Statistics**: every session with honey, trips and graphs. Only measured numbers; "-" when something could not be read.
@@ -48,13 +50,15 @@ Each trip: cannon and glider to the field, gather, fly home, make honey, repeat.
 
 - **It does not find the field.** Close the quest log and other menus in the game, then start again. If it happens often, switch off *Game inside this window* in Settings, Performance.
 - **The Start button asks you to close a window.** Another Amber Trail is open. Close it.
+- **The game was disconnected.** With *Reconnect by itself* on, the macro presses Reconnect after a lost connection, 20 idle minutes or a server shutdown, and takes a new hive. It stops when you joined from another device, after a kick, or after 6 disconnects within an hour.
+- **You want to see what went wrong.** The last minute before a problem is kept as small pictures, on the Console page under *Problems* and in `%LOCALAPPDATA%\AmberTrail\problems`. Names of other players can be visible in them, so look before you share.
 - **It walks oddly after a lag.** The game drops key presses when it stutters. Close other heavy programs, or pick *Low performance*.
 - Still stuck? [Open an issue](https://github.com/vss123332/amber-trail/issues/new/choose) with the last lines of the Console page.
 
 ## Limits
 
 - Players without a glider: the walking route does not reach the field yet.
-- It does not reconnect after a disconnect.
+- Reconnecting after a disconnect and moving to another server were tested with recorded pictures and simulations only.
 - It dodges creatures only while gathering, not on the way.
 - It was tested at 2560 × 1440 only. On small screens it keeps the small window.
 - F9 also stops, but it is the Roblox developer console key. The app closes the console again.
